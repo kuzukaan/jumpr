@@ -7,6 +7,14 @@ import javafx.scene.input.KeyCode;
 /** Merkt sich, welche Tasten gerade gedrückt sind. */
 public class Steuerung {
 
+    /** Aktion und Taste für die Tabelle in den Optionen (Namen aus der Sprachdatei). */
+    public static final String[][] BELEGUNG = {
+            {"taste.links", "taste.links.wert"},
+            {"taste.rechts", "taste.rechts.wert"},
+            {"taste.springen", "taste.springen.wert"},
+            {"taste.rennen", "taste.rennen.wert"},
+            {"taste.pause", "taste.pause.wert"}};
+
     private final Set<KeyCode> gedrueckt = new HashSet<>();
 
     public void druecken(KeyCode taste) {
@@ -15,6 +23,10 @@ public class Steuerung {
 
     public void loslassen(KeyCode taste) {
         gedrueckt.remove(taste);
+    }
+
+    public void allesLoslassen() {
+        gedrueckt.clear();
     }
 
     public boolean links() {

@@ -18,6 +18,19 @@ Voraussetzung ist ein JDK 21 oder neuer. Maven muss man nicht installieren.
 - Windows: `.\mvnw.cmd javafx:run`
 - Mac und Linux: `./mvnw javafx:run`
 
+**JAR-Datei bauen**
+
+- Windows: `.\mvnw.cmd package -Pjar`
+- Mac und Linux: `./mvnw package -Pjar`
+
+Danach liegt das fertige Spiel in `target/jumpr.jar`. Es startet mit `java -jar target/jumpr.jar`
+auf Windows, Linux und Macs ab M1. Auch dafür braucht man Java 21.
+
+## Ziel des Spiels
+
+Erreiche in jedem Level das Zieltor. Spring auf Gegner, sammle Münzen und besiege in 1-4 den Boss
+mit drei Treffern. Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle Münzen.
+
 ## Steuerung
 
 | Aktion | Taste |
@@ -25,26 +38,67 @@ Voraussetzung ist ein JDK 21 oder neuer. Maven muss man nicht installieren.
 | Laufen | ← → oder A D |
 | Springen | Leertaste oder W |
 | Rennen | Shift |
-| Zurück zum Menü | Esc |
+| Pause | Esc |
+| Menü | ↑ ↓ und Enter, oder Maus |
 
 ## Klassen
+
+**Programm**
 
 | Klasse | Aufgabe |
 |---|---|
 | `Main` | Startet das Programm und wechselt die Screens |
-| `Startbildschirm` | S1: Logo und Hauptmenü |
-| `LevelScreen` | S4: Spielschleife, Kamera, Zeichnen |
-| `Level` | Lädt das Level aus der Textdatei |
-| `Spieler` | Bewegung, Schwerkraft, Kollision |
+| `Start` | Startklasse für die JAR-Datei |
 | `Steuerung` | Merkt sich die gedrückten Tasten |
+| `Speicher` | Speichert Spielstände und Optionen in einer Datei |
+| `Spielstand`, `Einstellungen` | Die Daten, die gespeichert werden |
+| `Ton` | Musik und Soundeffekte |
+| `Texte` | Texte auf Deutsch und Englisch |
+| `Grafik` | Zeichnet alles aus einfachen Formen |
+
+**Spiel**
+
+| Klasse | Aufgabe |
+|---|---|
+| `Spiel` | Die Regeln: Münzen, Gegner, Ziel, Zeit, Punkte |
+| `Level` | Lädt das Level aus der Textdatei |
+| `Objekt` | Oberklasse: Position, Größe, Berührung |
+| `Figur` | Objekt mit Schwerkraft und Kollision |
+| `Spieler`, `Gegner`, `Boss`, `Extra` | Figuren (`Boss` ist ein besonderer `Gegner`) |
+| `Muenze`, `Plattform`, `Zieltor` | Objekte ohne Schwerkraft |
+
+**Screens**
+
+| Klasse | Screen |
+|---|---|
+| `Startbildschirm` | S1 |
+| `NeuesSpielScreen` | S2 |
+| `Weltkarte` | S3 |
+| `LevelScreen` | S4 und S5 (Pause) |
+| `ErgebnisScreen` | S6 |
+| `GameOverScreen` | S7 |
+| `HighscoreScreen` | S8 |
+| `OptionenScreen` | S9 |
+| `Menue`, `Bausteine` | Teile, die mehrere Screens verwenden |
 
 ## Level bauen
 
 Die Level liegen als Textdateien in `src/main/resources/level`.
 Jedes Zeichen ist ein Feld, alle 12 Zeilen müssen gleich lang sein.
+Jedes Level braucht genau ein `S` und ein `Z`.
 
 | Zeichen | Bedeutung |
 |---|---|
 | `#` | Block |
 | `S` | Start der Spielfigur |
+| `Z` | Zieltor |
+| `o` | Münze |
+| `G` | Gegner |
+| `X` | Boss |
+| `B` | Bonusblock |
+| `P` | Bewegte Plattform (2 Felder breit, fährt 4 Felder nach rechts) |
 | `.` | Luft |
+
+## Spielstände
+
+Sie liegen in `.jumpr/jumpr.properties` im Benutzerordner. Löscht man die Datei, beginnt alles neu.
