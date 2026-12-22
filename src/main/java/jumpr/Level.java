@@ -5,7 +5,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
 /** Lädt ein Level aus einer Textdatei. '#' ist ein Block, 'S' der Start. */
 public class Level {
@@ -52,10 +51,8 @@ public class Level {
         for (int zeile = 0; zeile < zeilen.size(); zeile++) {
             for (int spalte = 0; spalte < spalten(); spalte++) {
                 if (istBlock(spalte, zeile)) {
-                    g.setFill(Color.SADDLEBROWN);
-                    g.fillRect(spalte * BLOCK, zeile * BLOCK, BLOCK, BLOCK);
-                    g.setStroke(Color.BLACK);
-                    g.strokeRect(spalte * BLOCK, zeile * BLOCK, BLOCK, BLOCK);
+                    boolean mitGras = !istBlock(spalte, zeile - 1);
+                    Grafik.zeichneBlock(g, spalte * BLOCK, zeile * BLOCK, mitGras);
                 }
             }
         }
