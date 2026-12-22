@@ -52,7 +52,7 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 - **Groß:** hält einen Treffer aus und zerstört Ziegel mit dem Kopf.
 - **Stern:** 15 Sekunden unverwundbar. Mit E schießt man blaue Energiewellen auf das nächste Monster, Gegner nehmen auch bei Berührung Schaden.
 - **1-4:** Zuerst kommt Paimon, der Sohn vom Schlächter (6 Leben). Danach teleportiert der Schlächter die Figur mit Feuer in seine Arena.
-- **Schlächter:** hat 20 Leben. Bei der Hälfte fallen zwei Kisten herunter, man darf eine nehmen. Nach dem Sieg erscheint Inarius und das Tor geht auf.
+- **Schlächter:** hat 20 Leben. Bei der Hälfte fallen zwei Kisten herunter, man darf eine nehmen. Nach dem Sieg erscheint Inarius mit ruhiger Musik und das Tor geht auf.
 
 | Angriff | Schaden |
 |---|---|

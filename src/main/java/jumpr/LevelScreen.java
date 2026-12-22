@@ -147,7 +147,8 @@ public class LevelScreen {
             szene = new SzeneFeuer(true);
         } else if (spiel.getStatus() == Spiel.Status.SCHLAECHTER_BESIEGT && szene == null) {
             steuerung.allesLoslassen();
-            main.getTon().spiele("engel");
+            // Ruhige Musik zum Sieg, sie läuft bis zur Weltkarte
+            main.getTon().spieleMusik("musik_sieg");
             szene = new SzeneInarius();
         } else if (spiel.getStatus() == Spiel.Status.GEWONNEN) {
             spielschleife.stop();
