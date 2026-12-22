@@ -6,16 +6,19 @@ import javafx.scene.control.Label;
 /** Kleine Helfer, damit nicht jeder Screen dasselbe neu schreibt. */
 public class Bausteine {
 
-    /** Ein Text mit einem Stil aus stil.css. */
+    /** Ein Text mit einem Aussehen aus der Klasse Stil. */
     public static Label text(String text, String stil) {
         Label label = new Label(text);
-        label.getStyleClass().add(stil);
+        label.setStyle(stil);
         return label;
     }
 
     public static Button knopf(String schluessel, Runnable aktion) {
         Button knopf = new Button(Texte.hole(schluessel));
-        knopf.getStyleClass().add("knopf");
+        knopf.setStyle(Stil.KNOPF);
+        // Der Knopf wird dunkel, wenn er mit der Tastatur ausgewählt ist
+        knopf.focusedProperty().addListener((feld, alt, fokus) ->
+                knopf.setStyle(fokus ? Stil.KNOPF_FOKUS : Stil.KNOPF));
         knopf.setOnAction(e -> aktion.run());
         return knopf;
     }

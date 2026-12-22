@@ -50,7 +50,7 @@ public class Speicher {
         for (int nr = 0; nr < Level.NAMEN.length; nr++) {
             stand.punkte[nr] = zahl(daten, slot + "punkte" + nr, 0);
             stand.muenzen[nr] = zahl(daten, slot + "muenzen" + nr, 0);
-            stand.sterne[nr] = zahl(daten, slot + "sterne" + nr, 0);
+            stand.sterne[nr] = zahl(daten, slot + Stil.STERNE + nr, 0);
             stand.bestzeit[nr] = zahl(daten, slot + "bestzeit" + nr, 0);
         }
         return stand;
@@ -87,7 +87,7 @@ public class Speicher {
         for (int nr = 0; nr < Level.NAMEN.length; nr++) {
             daten.setProperty(slot + "punkte" + nr, "" + stand.punkte[nr]);
             daten.setProperty(slot + "muenzen" + nr, "" + stand.muenzen[nr]);
-            daten.setProperty(slot + "sterne" + nr, "" + stand.sterne[nr]);
+            daten.setProperty(slot + Stil.STERNE + nr, "" + stand.sterne[nr]);
             daten.setProperty(slot + "bestzeit" + nr, "" + stand.bestzeit[nr]);
         }
     }

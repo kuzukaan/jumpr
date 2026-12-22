@@ -24,7 +24,7 @@ public class NeuesSpielScreen {
     private final Speicher speicher;
     private final TextField name = new TextField();
     private final Canvas figuren = new Canvas(270, 90);
-    private final Label warnung = Bausteine.text("", "warnung");
+    private final Label warnung = Bausteine.text("", Stil.WARNUNG);
     private int figur = 0;
     private int slot = 0;
 
@@ -34,6 +34,7 @@ public class NeuesSpielScreen {
     }
 
     public void zeige() {
+        name.setStyle(Stil.EINGABE);
         name.setPromptText(Texte.hole("neu.beispiel"));
         // Der Name darf höchstens 8 Zeichen haben
         name.textProperty().addListener((feld, alt, neu) -> {
@@ -48,8 +49,8 @@ public class NeuesSpielScreen {
         auswahl.setAlignment(Pos.CENTER_LEFT);
         waehleFigur(0);
 
-        VBox linkeSeite = new VBox(12, Bausteine.text(Texte.hole("neu.name"), "ueberschrift"), name,
-                Bausteine.text(Texte.hole("neu.figur"), "ueberschrift"), auswahl);
+        VBox linkeSeite = new VBox(12, Bausteine.text(Texte.hole("neu.name"), Stil.UEBERSCHRIFT), name,
+                Bausteine.text(Texte.hole("neu.figur"), Stil.UEBERSCHRIFT), auswahl);
         VBox rechteSeite = erstelleSlots();
         linkeSeite.setPrefWidth(410);
         rechteSeite.setPrefWidth(410);
@@ -62,9 +63,9 @@ public class NeuesSpielScreen {
         HBox knoepfe = new HBox(12, Bausteine.knopf("zurueck", main::zeigeStartbildschirm), los);
         knoepfe.setAlignment(Pos.CENTER_RIGHT);
 
-        VBox karte = new VBox(16, Bausteine.text(Texte.hole("neu.titel"), "titel"),
+        VBox karte = new VBox(16, Bausteine.text(Texte.hole("neu.titel"), Stil.TITEL),
                 new HBox(30, linkeSeite, rechteSeite), knoepfe);
-        karte.getStyleClass().add("karte");
+        karte.setStyle(Stil.KARTE);
         karte.setMaxSize(890, 370);
         StackPane.setMargin(karte, new Insets(0, 0, 20, 0));
         main.zeige(new StackPane(Grafik.erstelleHintergrund(), karte), this::taste);
@@ -72,12 +73,13 @@ public class NeuesSpielScreen {
     }
 
     private VBox erstelleSlots() {
-        VBox box = new VBox(12, Bausteine.text(Texte.hole("neu.slot"), "ueberschrift"));
+        VBox box = new VBox(12, Bausteine.text(Texte.hole("neu.slot"), Stil.UEBERSCHRIFT));
         ToggleGroup gruppe = new ToggleGroup();
         RadioButton erster = null;
         for (int i = 0; i < Speicher.SLOTS; i++) {
             int nr = i;
             RadioButton knopf = new RadioButton(beschreibe(i));
+            knopf.setStyle(Stil.EINGABE);
             knopf.setToggleGroup(gruppe);
             knopf.setOnAction(e -> waehleSlot(nr));
             box.getChildren().add(knopf);

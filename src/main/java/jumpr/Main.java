@@ -35,9 +35,8 @@ public class Main extends Application {
         this.fenster = fenster;
         speicher.lade();
 
-        rahmen.setStyle("-fx-background-color: black;");
+        rahmen.setStyle(Stil.FENSTER);
         scene = new Scene(rahmen, BREITE, HOEHE);
-        scene.getStylesheets().add(Main.class.getResource("/stil.css").toString());
 
         ignoriereGehalteneTasten();
 

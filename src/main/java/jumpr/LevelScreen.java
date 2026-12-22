@@ -56,9 +56,9 @@ public class LevelScreen {
 
         pausemenue = new Menue(this::ausgewaehlt,
                 "pause.weiter", "pause.neu", "menue.optionen", "pause.karte");
-        pausebox = new VBox(20, Bausteine.text(Texte.hole("pause.titel"), "titel"), pausemenue);
+        pausebox = new VBox(20, Bausteine.text(Texte.hole("pause.titel"), Stil.TITEL), pausemenue);
         pausebox.setAlignment(Pos.CENTER);
-        pausebox.getStyleClass().add("karte");
+        pausebox.setStyle(Stil.KARTE);
         pausebox.setMaxSize(360, 340);
         pausebox.setVisible(pause);
 

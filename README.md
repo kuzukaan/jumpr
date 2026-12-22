@@ -54,7 +54,8 @@ mit drei Treffern. Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekun
 | `Spielstand`, `Einstellungen` | Die Daten, die gespeichert werden |
 | `Ton` | Musik und Soundeffekte |
 | `Texte` | Texte auf Deutsch und Englisch |
-| `Grafik` | Zeichnet alles aus einfachen Formen |
+| `Grafik` | Zeichnet Figuren, Blöcke und Hintergrund aus einfachen Formen |
+| `Stil` | Farben und Schriften der Menüs |
 
 **Spiel**
 

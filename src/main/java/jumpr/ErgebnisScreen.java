@@ -38,16 +38,16 @@ public class ErgebnisScreen {
         Menue menue = new Menue(this::ausgewaehlt, "ergebnis.weiter", "ergebnis.nochmal");
         String titel = letztes ? Texte.hole("ergebnis.welt")
                 : "Level " + Level.NAMEN[nr] + " " + Texte.hole("ergebnis.titel");
-        VBox karte = new VBox(18, Bausteine.text(titel, "titel"),
-                Bausteine.text(Bausteine.sterne(spiel.sterne()), "sterne"), tabelle, menue);
+        VBox karte = new VBox(18, Bausteine.text(titel, Stil.TITEL),
+                Bausteine.text(Bausteine.sterne(spiel.sterne()), Stil.STERNE), tabelle, menue);
         karte.setAlignment(Pos.CENTER);
-        karte.getStyleClass().add("karte");
+        karte.setStyle(Stil.KARTE);
         karte.setMaxSize(560, 440);
         main.zeige(new StackPane(Grafik.erstelleHintergrund(), karte), menue::taste);
     }
 
     private void zeile(GridPane tabelle, int zeile, String was, String rechnung, int punkte) {
-        String stil = zeile == 3 ? "ueberschrift" : "normal";
+        String stil = zeile == 3 ? Stil.UEBERSCHRIFT : Stil.NORMAL;
         tabelle.addRow(zeile, Bausteine.text(was, stil), Bausteine.text(rechnung, stil),
                 Bausteine.text("" + punkte, stil));
     }

@@ -20,7 +20,6 @@ public class Menue extends VBox {
         for (int i = 0; i < schluessel.length; i++) {
             int nr = i;
             Label punkt = new Label(Texte.hole(schluessel[i]));
-            punkt.getStyleClass().add("menuepunkt");
             punkt.setOnMouseClicked(e -> aktion.accept(nr));
             getChildren().add(punkt);
         }
@@ -40,8 +39,7 @@ public class Menue extends VBox {
 
     private void zeigeAuswahl() {
         for (int i = 0; i < getChildren().size(); i++) {
-            getChildren().get(i).getStyleClass().remove("ausgewaehlt");
+            getChildren().get(i).setStyle(i == auswahl ? Stil.MENUEPUNKT_AUSGEWAEHLT : Stil.MENUEPUNKT);
         }
-        getChildren().get(auswahl).getStyleClass().add("ausgewaehlt");
     }
 }

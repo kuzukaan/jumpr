@@ -23,7 +23,7 @@ public class HighscoreScreen {
     public void zeige() {
         GridPane tabelle = new GridPane(50, 14);
         tabelle.setAlignment(Pos.CENTER);
-        zeile(tabelle, 0, "ueberschrift", Texte.hole("highscore.rang"), Texte.hole("highscore.name"),
+        zeile(tabelle, 0, Stil.UEBERSCHRIFT, Texte.hole("highscore.rang"), Texte.hole("highscore.name"),
                 Texte.hole("highscore.slot"), Texte.hole("punkte"), Texte.hole("highscore.erreicht"));
 
         List<Integer> slots = sortiert(main.getSpeicher());
@@ -31,18 +31,18 @@ public class HighscoreScreen {
             Spielstand stand = main.getSpeicher().staende[slots.get(i)];
             String slot = "Slot " + (slots.get(i) + 1);
             if (stand == null) {
-                zeile(tabelle, i + 1, "normal", "" + (i + 1), Texte.hole("highscore.frei"), slot, "–", "–");
+                zeile(tabelle, i + 1, Stil.NORMAL, "" + (i + 1), Texte.hole("highscore.frei"), slot, "–", "–");
             } else {
-                zeile(tabelle, i + 1, "normal", "" + (i + 1), stand.name, slot, "" + stand.highscore,
+                zeile(tabelle, i + 1, Stil.NORMAL, "" + (i + 1), stand.name, slot, "" + stand.highscore,
                         Texte.hole("welt") + " " + Level.NAMEN[stand.letztesLevel()]);
             }
         }
 
         Menue menue = new Menue(nr -> zurueck.run(), "zurueck");
-        VBox karte = new VBox(26, Bausteine.text(Texte.hole("menue.highscores"), "titel"), tabelle,
-                Bausteine.text(Texte.hole("highscore.hinweis"), "hinweis"), menue);
+        VBox karte = new VBox(26, Bausteine.text(Texte.hole("menue.highscores"), Stil.TITEL), tabelle,
+                Bausteine.text(Texte.hole("highscore.hinweis"), Stil.HINWEIS), menue);
         karte.setAlignment(Pos.CENTER);
-        karte.getStyleClass().add("karte");
+        karte.setStyle(Stil.KARTE);
         karte.setMaxSize(760, 400);
         main.zeige(new StackPane(Grafik.erstelleHintergrund(), karte), taste -> {
             if (taste == KeyCode.ESCAPE) {

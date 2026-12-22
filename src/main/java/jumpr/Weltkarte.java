@@ -27,8 +27,8 @@ public class Weltkarte {
     private final Main main;
     private final Spielstand stand;
     private final Canvas karte = Grafik.erstelleHintergrund();
-    private final Label name = Bausteine.text("", "ueberschrift");
-    private final Label info = Bausteine.text("", "normal");
+    private final Label name = Bausteine.text("", Stil.UEBERSCHRIFT);
+    private final Label info = Bausteine.text("", Stil.NORMAL);
     private int auswahl;
 
     public Weltkarte(Main main) {
@@ -40,8 +40,8 @@ public class Weltkarte {
     public void zeige() {
         String werte = Texte.hole("leben") + " × " + stand.leben + "     "
                 + Texte.hole("muenzen") + " × " + stand.alleMuenzen();
-        HBox oben = new HBox(Bausteine.text(Texte.hole("karte.titel"), "titel-hell"), abstand(),
-                Bausteine.text(werte, "marke"));
+        HBox oben = new HBox(Bausteine.text(Texte.hole("karte.titel"), Stil.TITEL_HELL), abstand(),
+                Bausteine.text(werte, Stil.MARKE));
         oben.setAlignment(Pos.CENTER_LEFT);
 
         Button menue = Bausteine.knopf("hauptmenue", main::zeigeStartbildschirm);
@@ -51,7 +51,7 @@ public class Weltkarte {
         start.setFocusTraversable(false);
         HBox unten = new HBox(12, new VBox(4, name, info), abstand(), menue, start);
         unten.setAlignment(Pos.CENTER_LEFT);
-        unten.getStyleClass().add("karte");
+        unten.setStyle(Stil.KARTE);
 
         VBox box = new VBox(oben, new Region(), unten);
         VBox.setVgrow(box.getChildren().get(1), Priority.ALWAYS);

@@ -30,20 +30,21 @@ public class OptionenScreen {
     }
 
     public void zeige() {
+        sprache.setStyle(Stil.EINGABE);
         sprache.getItems().setAll("Deutsch", "English");
         zeigeWerte();
 
         GridPane werte = new GridPane(16, 18);
-        werte.addRow(0, Bausteine.text(Texte.hole("optionen.musik"), "normal"), musik, prozent(musik));
-        werte.addRow(1, Bausteine.text(Texte.hole("optionen.effekte"), "normal"), effekte, prozent(effekte));
-        werte.addRow(2, Bausteine.text(Texte.hole("optionen.vollbild"), "normal"), vollbild);
-        werte.addRow(3, Bausteine.text(Texte.hole("optionen.sprache"), "normal"), sprache);
+        werte.addRow(0, Bausteine.text(Texte.hole("optionen.musik"), Stil.NORMAL), musik, prozent(musik));
+        werte.addRow(1, Bausteine.text(Texte.hole("optionen.effekte"), Stil.NORMAL), effekte, prozent(effekte));
+        werte.addRow(2, Bausteine.text(Texte.hole("optionen.vollbild"), Stil.NORMAL), vollbild);
+        werte.addRow(3, Bausteine.text(Texte.hole("optionen.sprache"), Stil.NORMAL), sprache);
 
         GridPane tasten = new GridPane(24, 12);
-        tasten.addRow(0, Bausteine.text(Texte.hole("optionen.steuerung"), "ueberschrift"));
+        tasten.addRow(0, Bausteine.text(Texte.hole("optionen.steuerung"), Stil.UEBERSCHRIFT));
         for (int i = 0; i < Steuerung.BELEGUNG.length; i++) {
-            tasten.addRow(i + 1, Bausteine.text(Texte.hole(Steuerung.BELEGUNG[i][0]), "normal"),
-                    Bausteine.text(Texte.hole(Steuerung.BELEGUNG[i][1]), "taste"));
+            tasten.addRow(i + 1, Bausteine.text(Texte.hole(Steuerung.BELEGUNG[i][0]), Stil.NORMAL),
+                    Bausteine.text(Texte.hole(Steuerung.BELEGUNG[i][1]), Stil.TASTE));
         }
 
         Button standard = Bausteine.knopf("optionen.standard", () -> {
@@ -53,9 +54,9 @@ public class OptionenScreen {
         HBox knoepfe = new HBox(12, standard, Bausteine.knopf("optionen.speichern", this::speichere));
         knoepfe.setAlignment(Pos.CENTER_RIGHT);
 
-        VBox karte = new VBox(22, Bausteine.text(Texte.hole("menue.optionen"), "titel"),
+        VBox karte = new VBox(22, Bausteine.text(Texte.hole("menue.optionen"), Stil.TITEL),
                 new HBox(50, werte, tasten), knoepfe);
-        karte.getStyleClass().add("karte");
+        karte.setStyle(Stil.KARTE);
         karte.setMaxSize(880, 380);
         main.zeige(new StackPane(Grafik.erstelleHintergrund(), karte), taste -> {
             if (taste == KeyCode.ESCAPE) {
@@ -73,7 +74,7 @@ public class OptionenScreen {
 
     /** Ein Text, der immer den aktuellen Wert vom Slider zeigt. */
     private Label prozent(Slider slider) {
-        Label label = Bausteine.text("", "normal");
+        Label label = Bausteine.text("", Stil.NORMAL);
         label.setMinWidth(60);
         label.textProperty().bind(slider.valueProperty().asString("%.0f %%"));
         return label;

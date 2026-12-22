@@ -10,7 +10,7 @@ import javafx.scene.layout.VBox;
 public class Startbildschirm {
 
     private final Main main;
-    private final Label hinweis = Bausteine.text(Texte.hole("menue.hinweis"), "hinweis");
+    private final Label hinweis = Bausteine.text(Texte.hole("menue.hinweis"), Stil.HINWEIS);
 
     public Startbildschirm(Main main) {
         this.main = main;
@@ -24,7 +24,7 @@ public class Startbildschirm {
 
         Menue menue = new Menue(this::ausgewaehlt,
                 "menue.neu", "menue.fortsetzen", "menue.highscores", "menue.optionen", "menue.beenden");
-        VBox box = new VBox(10, Bausteine.text("JUMPR", "logo"), menue, hinweis);
+        VBox box = new VBox(10, Bausteine.text("JUMPR", Stil.LOGO), menue, hinweis);
         box.setAlignment(Pos.CENTER);
         main.zeige(new StackPane(hintergrund, box), menue::taste);
     }

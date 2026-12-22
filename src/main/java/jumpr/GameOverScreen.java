@@ -29,10 +29,10 @@ public class GameOverScreen {
                 : Texte.hole("ende.alt") + " " + stand.highscore;
 
         Menue menue = new Menue(this::ausgewaehlt, "ende.nochmal", "menue.highscores", "hauptmenue");
-        VBox karte = new VBox(16, Bausteine.text("GAME OVER", "titel"), Bausteine.text(ergebnis, "normal"),
-                Bausteine.text(highscore, "ueberschrift"), menue);
+        VBox karte = new VBox(16, Bausteine.text("GAME OVER", Stil.TITEL), Bausteine.text(ergebnis, Stil.NORMAL),
+                Bausteine.text(highscore, Stil.UEBERSCHRIFT), menue);
         karte.setAlignment(Pos.CENTER);
-        karte.getStyleClass().add("karte");
+        karte.setStyle(Stil.KARTE);
         karte.setMaxSize(520, 380);
         main.zeige(new StackPane(Grafik.erstelleHintergrund(), karte), menue::taste);
     }
