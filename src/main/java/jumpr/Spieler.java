@@ -1,7 +1,6 @@
 package jumpr;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
 /** Die Spielfigur: laufen, rennen, springen und an Blöcken stehen bleiben. */
 public class Spieler {
@@ -20,6 +19,7 @@ public class Spieler {
     private double y;
     private double tempoY = 0;
     private boolean aufBoden = false;
+    private boolean nachRechts = true;
 
     public Spieler(double x, double y) {
         this.x = x;
@@ -31,9 +31,11 @@ public class Spieler {
         double tempo = steuerung.rennen() ? RENNEN : LAUFEN;
         if (steuerung.links()) {
             bewegeX(-tempo * zeit, level);
+            nachRechts = false;
         }
         if (steuerung.rechts()) {
             bewegeX(tempo * zeit, level);
+            nachRechts = true;
         }
 
         if (steuerung.springen() && aufBoden) {
@@ -95,8 +97,7 @@ public class Spieler {
     }
 
     public void zeichne(GraphicsContext g) {
-        g.setFill(Color.CRIMSON);
-        g.fillRect(x, y, BREITE, HOEHE);
+        Grafik.zeichneSpieler(g, x, y, nachRechts);
     }
 
     public double getX() {

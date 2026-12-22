@@ -6,7 +6,6 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
 
 /** Screen S4: das eigentliche Spiel mit Spielschleife und Kamera. */
 public class LevelScreen {
@@ -67,11 +66,11 @@ public class LevelScreen {
 
     private void zeichne() {
         GraphicsContext g = canvas.getGraphicsContext2D();
-        g.setFill(Color.LIGHTSKYBLUE);
-        g.fillRect(0, 0, Main.BREITE, Main.HOEHE);
+        Grafik.zeichneHintergrund(g, kameraX());
 
         g.save();
-        g.translate(-kameraX(), 0);
+        // Ganze Pixel, sonst sieht man Linien zwischen den Blöcken
+        g.translate(-Math.round(kameraX()), 0);
         level.zeichne(g);
         spieler.zeichne(g);
         g.restore();
