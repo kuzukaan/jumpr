@@ -2,40 +2,61 @@ package jumpr;
 
 import javafx.scene.canvas.GraphicsContext;
 
-/** Eine Plattform, die zwischen zwei Punkten hin und her fährt. */
+/** Eine Plattform, die hin und her oder auf und ab fährt. */
 public class Plattform extends Objekt {
 
-    private static final double STRECKE = 4 * Level.BLOCK;
+    private static final double TEMPO = 90;
 
     private final double startX;
-    private double tempo = 90;
-    private double weg = 0;
+    private final double startY;
+    private final double streckeX;
+    private final double streckeY;
+    private double gefahren = 0;
+    private double wegX = 0;
+    private double wegY = 0;
 
-    public Plattform(double x, double y) {
+    /** Die Strecken sagen, wie weit die Plattform nach rechts oder nach oben fährt. */
+    public Plattform(double x, double y, double streckeX, double streckeY) {
         super(x, y, 2 * Level.BLOCK, 16);
         startX = x;
+        startY = y;
+        this.streckeX = streckeX;
+        this.streckeY = streckeY;
     }
 
     public void bewege(double zeit) {
-        double vorher = x;
-        x += tempo * zeit;
-        if (x > startX + STRECKE) {
-            x = startX + STRECKE;
-            tempo = -tempo;
-        } else if (x < startX) {
-            x = startX;
-            tempo = -tempo;
+        gefahren += TEMPO * zeit;
+        double strecke = Math.max(streckeX, streckeY);
+        // Erst von 0 bis 1 und dann wieder zurück auf 0
+        double teil = gefahren % (2 * strecke) / strecke;
+        if (teil > 1) {
+            teil = 2 - teil;
         }
-        weg = x - vorher;
+        setzePosition(startX + streckeX * teil, startY - streckeY * teil);
     }
 
-    /** So weit ist die Plattform im letzten Bild gefahren. */
-    public double getWeg() {
-        return weg;
+    /** Merkt sich auch den Weg, damit die Spielfigur mitfahren kann. */
+    protected void setzePosition(double neuX, double neuY) {
+        wegX = neuX - x;
+        wegY = neuY - y;
+        x = neuX;
+        y = neuY;
+    }
+
+    /** Wird aufgerufen, solange die Spielfigur darauf steht. */
+    public void betreten() {
+    }
+
+    public double getWegX() {
+        return wegX;
+    }
+
+    public double getWegY() {
+        return wegY;
     }
 
     @Override
     public void zeichne(GraphicsContext g) {
-        Grafik.zeichnePlattform(g, x, y);
+        Grafik.zeichnePlattform(g, x, y, false);
     }
 }

@@ -17,6 +17,7 @@ public class Spiel {
     private final Spieler spieler;
     private final Ton ton;
     private final List<Extra> extras = new ArrayList<>();
+    private final List<Geschoss> geschosse = new ArrayList<>();
     private final int alleMuenzen;
     private Status status = Status.LAEUFT;
     private double restzeit = ZEITLIMIT;
@@ -40,9 +41,17 @@ public class Spiel {
             ton.spiele("sprung");
         }
         pruefeMuenzen();
-        pruefeBonusblock();
+        pruefeBloecke();
         pruefeExtras(zeit);
+        pruefeHindernisse();
+        pruefeAngriff(steuerung);
         pruefeGegner(zeit);
+        pruefeBoss(zeit);
+        pruefeGeschosse(zeit);
+        // Alle besiegten Gegner verschwinden
+        int vorher = level.getGegner().size();
+        level.getGegner().removeIf(Gegner::istBesiegt);
+        besiegte += vorher - level.getGegner().size();
         pruefeZiel();
         if (spieler.getY() > level.hoehe() || restzeit <= 0) {
             status = Status.VERLOREN;
@@ -60,15 +69,19 @@ public class Spiel {
         }
     }
 
-    private void pruefeBonusblock() {
+    /** Bonusblöcke und Ziegel reagieren, wenn man von unten dagegen springt. */
+    private void pruefeBloecke() {
         if (!spieler.kopfGestossen) {
             return;
         }
         int zeile = spieler.zeileOben() - 1;
         for (int spalte = spieler.spalteLinks(); spalte <= spieler.spalteRechts(); spalte++) {
             if (level.leereBonusblock(spalte, zeile)) {
-                extras.add(new Extra(spalte * Level.BLOCK + 8, zeile * Level.BLOCK - 28));
+                // Wer schon groß ist, bekommt einen Stern
+                extras.add(new Extra(spalte * Level.BLOCK + 8, zeile * Level.BLOCK - 32, spieler.istGross()));
                 ton.spiele("extra");
+            } else if (spieler.istGross() && level.zerstoereZiegel(spalte, zeile)) {
+                ton.spiele("treffer");
             }
         }
     }
@@ -76,37 +89,140 @@ public class Spiel {
     private void pruefeExtras(double zeit) {
         for (Extra extra : extras) {
             extra.bewege(level, zeit);
+            if (extra.beruehrt(spieler)) {
+                if (extra.istStern()) {
+                    spieler.starteSuperkraft();
+                    ton.spiele("super");
+                } else {
+                    spieler.werdeGross(level);
+                    ton.spiele("extra");
+                }
+            }
         }
-        if (extras.removeIf(e -> e.beruehrt(spieler))) {
-            spieler.machStark();
-            ton.spiele("extra");
+        extras.removeIf(e -> e.beruehrt(spieler));
+    }
+
+    private void pruefeHindernisse() {
+        for (Stacheln s : level.getStacheln()) {
+            if (s.beruehrt(spieler)) {
+                verletzeSpieler();
+            }
+        }
+        for (Trampolin t : level.getTrampoline()) {
+            if (t.beruehrt(spieler) && spieler.tempoY >= 0) {
+                spieler.nimmTrampolin();
+                ton.spiele("sprung");
+            }
+        }
+    }
+
+    private void pruefeAngriff(Steuerung steuerung) {
+        if (!spieler.greiftAn(steuerung)) {
+            return;
+        }
+        if (spieler.getWaffe() == Waffe.BAZOOKA) {
+            geschosse.add(spieler.erstelleRakete());
+            ton.spiele("rakete");
+        } else {
+            ton.spiele("schwert");
+            for (Gegner gegner : level.getGegner()) {
+                if (gegner.istAktiv() && spieler.erreicht(gegner)) {
+                    triff(gegner, Waffe.SCHWERTER.schaden);
+                }
+            }
         }
     }
 
     private void pruefeGegner(double zeit) {
-        // Mit dem Iterator darf man während der Schleife löschen
-        Iterator<Gegner> liste = level.getGegner().iterator();
-        while (liste.hasNext()) {
-            Gegner gegner = liste.next();
+        for (Gegner gegner : level.getGegner()) {
             gegner.bewege(level, spieler, zeit);
             if (!gegner.istAktiv() || !gegner.beruehrt(spieler)) {
                 continue;
             }
-            if (spieler.springtAuf(gegner)) {
-                ton.spiele("treffer");
+            if (spieler.istSuper()) {
+                triff(gegner, 2);
+            } else if (spieler.springtAuf(gegner)) {
+                triff(gegner, 1);
                 spieler.pralleAb();
-                if (gegner.wirdGetroffen()) {
-                    liste.remove();
-                    besiegte++;
-                }
-            } else if (spieler.wirdGetroffen()) {
-                status = Status.VERLOREN;
+            } else {
+                verletzeSpieler();
             }
         }
     }
 
+    private void pruefeBoss(double zeit) {
+        Boss boss = getBoss();
+        if (boss == null) {
+            return;
+        }
+        if (boss.spucktFeuer()) {
+            geschosse.add(boss.erstelleFeuerball());
+            ton.spiele("feuer");
+        }
+        // Mit halbem Leben fallen die Kisten herunter, man darf nur eine nehmen
+        if (boss.istWuetend() && spieler.getWaffe() == Waffe.KEINE) {
+            for (Kiste kiste : level.getKisten()) {
+                kiste.bewege(level, zeit);
+                if (kiste.beruehrt(spieler)) {
+                    spieler.setWaffe(kiste.getWaffe());
+                    ton.spiele("extra");
+                }
+            }
+        }
+    }
+
+    private void pruefeGeschosse(double zeit) {
+        // Mit dem Iterator darf man während der Schleife löschen
+        Iterator<Geschoss> liste = geschosse.iterator();
+        while (liste.hasNext()) {
+            Geschoss geschoss = liste.next();
+            geschoss.bewege(zeit);
+            if (geschoss.istWeg(level) || trifftEtwas(geschoss)) {
+                liste.remove();
+            }
+        }
+    }
+
+    private boolean trifftEtwas(Geschoss geschoss) {
+        if (geschoss.istVomBoss()) {
+            if (geschoss.beruehrt(spieler)) {
+                verletzeSpieler();
+                return true;
+            }
+            return false;
+        }
+        for (Gegner gegner : level.getGegner()) {
+            if (geschoss.beruehrt(gegner)) {
+                triff(gegner, Waffe.BAZOOKA.schaden);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void triff(Gegner gegner, int schaden) {
+        gegner.wirdGetroffen(schaden);
+        ton.spiele("treffer");
+    }
+
+    private void verletzeSpieler() {
+        if (spieler.wirdGetroffen()) {
+            status = Status.VERLOREN;
+        }
+    }
+
+    /** Der Boss, oder null wenn es keinen gibt oder er besiegt ist. */
+    public Boss getBoss() {
+        for (Gegner gegner : level.getGegner()) {
+            if (gegner instanceof Boss boss) {
+                return boss;
+            }
+        }
+        return null;
+    }
+
     private void pruefeZiel() {
-        boolean bossLebt = level.getGegner().stream().anyMatch(g -> g instanceof Boss);
+        boolean bossLebt = getBoss() != null;
         level.getZieltor().setOffen(!bossLebt);
         if (!bossLebt && spieler.beruehrt(level.getZieltor()) && status == Status.LAEUFT) {
             status = Status.GEWONNEN;
@@ -116,11 +232,18 @@ public class Spiel {
     public void zeichne(GraphicsContext g, double kameraX) {
         level.zeichne(g, kameraX);
         level.getZieltor().zeichne(g);
+        level.getStacheln().forEach(s -> s.zeichne(g));
+        level.getTrampoline().forEach(t -> t.zeichne(g));
         level.getMuenzen().forEach(m -> m.zeichne(g));
         level.getPlattformen().forEach(p -> p.zeichne(g));
         extras.forEach(e -> e.zeichne(g));
         level.getGegner().forEach(e -> e.zeichne(g));
+        Boss boss = getBoss();
+        if (boss != null && boss.istWuetend() && spieler.getWaffe() == Waffe.KEINE) {
+            level.getKisten().forEach(k -> k.zeichne(g));
+        }
         spieler.zeichne(g);
+        geschosse.forEach(s -> s.zeichne(g));
     }
 
     /** Punkte im Level, noch ohne Zeitbonus. */

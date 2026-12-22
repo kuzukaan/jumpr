@@ -2,57 +2,80 @@ package jumpr;
 
 import javafx.scene.canvas.GraphicsContext;
 
-/** Der Boss: läuft der Spielfigur nach, hüpft und braucht drei Treffer. */
+/** Der Dämon mit zwei Macheten: verfolgt die Figur, springt und spuckt Feuer. */
 public class Boss extends Gegner {
 
-    private static final double SICHTWEITE = 450;
+    public static final int MAX_LEBEN = 16;
+    private static final double SICHTWEITE = 520;
 
-    private int leben = 3;
-    private double schutzZeit = 0;
-    private double zeitBisSprung = 2;
+    private boolean nachRechts = false;
+    private double zeitBisSprung = 3;
+    private double zeitBisFeuer = 2;
+    private boolean spucktFeuer = false;
 
-    public Boss(double x, double y) {
-        super(x, y, 84, 70);
+    public Boss(double x, double unten) {
+        super(x, unten - 100, 84, 100, 0, MAX_LEBEN);
     }
 
     @Override
     public void bewege(Level level, Spieler spieler, double zeit) {
         falle(level, zeit);
         schutzZeit = Math.max(0, schutzZeit - zeit);
-        if (Math.abs(spieler.getX() - x) > SICHTWEITE) {
+        spucktFeuer = false;
+        if (!sieht(spieler)) {
             return;
         }
 
-        // Mit jedem Treffer wird der Boss schneller
-        double tempo = 80 + (3 - leben) * 35;
+        // Mit halbem Leben wird er wütend: schneller und mehr Feuer
         double abstand = spieler.getX() + spieler.breite / 2 - (x + breite / 2);
-        if (Math.abs(abstand) > 5) {
-            bewegeX(Math.signum(abstand) * tempo * zeit, level);
+        if (Math.abs(abstand) > 8) {
+            nachRechts = abstand > 0;
+            bewegeX(Math.signum(abstand) * (istWuetend() ? 105 : 75) * zeit, level);
         }
 
         zeitBisSprung -= zeit;
         if (zeitBisSprung <= 0 && aufBoden) {
-            tempoY = -500;
-            zeitBisSprung = 2;
+            tempoY = -520;
+            zeitBisSprung = 3;
+        }
+        zeitBisFeuer -= zeit;
+        if (zeitBisFeuer <= 0) {
+            spucktFeuer = true;
+            zeitBisFeuer = istWuetend() ? 1.6 : 2.4;
         }
     }
 
-    @Override
-    public boolean wirdGetroffen() {
-        leben--;
-        schutzZeit = 1;
-        return leben == 0;
+    public boolean sieht(Spieler spieler) {
+        return Math.abs(spieler.getX() - x) < SICHTWEITE;
+    }
+
+    public boolean istWuetend() {
+        return leben <= MAX_LEBEN / 2;
+    }
+
+    public boolean spucktFeuer() {
+        return spucktFeuer;
+    }
+
+    public Geschoss erstelleFeuerball() {
+        double startX = nachRechts ? x + breite : x - 26;
+        return new Geschoss(startX, y + hoehe - 48, nachRechts, true);
     }
 
     @Override
-    public boolean istAktiv() {
-        return schutzZeit == 0;
+    public void wirdGetroffen(int schaden) {
+        super.wirdGetroffen(schaden);
+        schutzZeit = 1;
+    }
+
+    public int getLeben() {
+        return Math.max(0, leben);
     }
 
     @Override
     public void zeichne(GraphicsContext g) {
-        if ((int) (schutzZeit * 10) % 2 == 0) {
-            Grafik.zeichneBoss(g, x, y, leben);
+        if (istSichtbar()) {
+            MonsterGrafik.zeichneDaemon(g, x, y, nachRechts, istWuetend(), zeitBisFeuer < 0.4);
         }
     }
 }

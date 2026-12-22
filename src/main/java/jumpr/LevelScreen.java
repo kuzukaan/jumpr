@@ -126,7 +126,7 @@ public class LevelScreen {
     private void zeichne() {
         GraphicsContext g = canvas.getGraphicsContext2D();
         double kameraX = kameraX();
-        Grafik.zeichneHintergrund(g, kameraX);
+        Grafik.zeichneHintergrund(g, kameraX, spiel.getLevel().istDuester());
         g.save();
         g.translate(-kameraX, 0);
         spiel.zeichne(g, kameraX);
@@ -137,6 +137,16 @@ public class LevelScreen {
         String[] werte = {String.format("%06d", spiel.punkte()), "" + spiel.getMuenzen(),
                 Level.NAMEN[nr], "" + spiel.getRestzeit(), "" + stand.leben};
         Grafik.zeichneAnzeige(g, titel, werte);
+
+        Boss boss = spiel.getBoss();
+        if (boss != null && boss.sieht(spiel.getSpieler())) {
+            Grafik.zeichneBossLeben(g, Texte.hole("boss.name"), (double) boss.getLeben() / Boss.MAX_LEBEN);
+        }
+        if (spiel.getSpieler().getWaffe() != Waffe.KEINE) {
+            Grafik.zeichneHinweis(g, Texte.hole("waffe.hinweis"));
+        } else if (boss != null && boss.istWuetend()) {
+            Grafik.zeichneHinweis(g, Texte.hole("waffe.waehlen"));
+        }
     }
 
     /** Die Kamera folgt der Figur, bleibt aber innerhalb vom Level. */

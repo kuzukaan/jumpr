@@ -2,6 +2,7 @@ package jumpr;
 
 import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -19,8 +20,13 @@ public class Startbildschirm {
     public void zeige() {
         Canvas hintergrund = Grafik.erstelleHintergrund();
         int boden = Main.HOEHE - Level.BLOCK;
-        Grafik.zeichneSpieler(hintergrund.getGraphicsContext2D(), 150, boden - 40, true, 0, false);
-        Grafik.zeichneGegner(hintergrund.getGraphicsContext2D(), 780, boden - 28);
+        GraphicsContext g = hintergrund.getGraphicsContext2D();
+        for (int i = 0; i < FigurenGrafik.FIGUREN; i++) {
+            FigurenGrafik.zeichneStehend(g, 80 + i * 85, boden, 1.8, i);
+        }
+        MonsterGrafik.zeichneGolem(g, 730, boden - 46, false, false);
+        MonsterGrafik.zeichneZyklop(g, 830, boden - 50, false);
+        MonsterGrafik.zeichneFlugauge(g, 850, 300, false, 0);
 
         Menue menue = new Menue(this::ausgewaehlt,
                 "menue.neu", "menue.fortsetzen", "menue.highscores", "menue.optionen", "menue.beenden");

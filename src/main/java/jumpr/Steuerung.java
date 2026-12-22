@@ -13,6 +13,7 @@ public class Steuerung {
             {"taste.rechts", "taste.rechts.wert"},
             {"taste.springen", "taste.springen.wert"},
             {"taste.rennen", "taste.rennen.wert"},
+            {"taste.angriff", "taste.angriff.wert"},
             {"taste.pause", "taste.pause.wert"}};
 
     private final Set<KeyCode> gedrueckt = new HashSet<>();
@@ -39,6 +40,10 @@ public class Steuerung {
 
     public boolean springen() {
         return gedrueckt.contains(KeyCode.SPACE) || gedrueckt.contains(KeyCode.W);
+    }
+
+    public boolean angreifen() {
+        return gedrueckt.contains(KeyCode.E);
     }
 
     public boolean rennen() {

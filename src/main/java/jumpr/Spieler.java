@@ -2,35 +2,48 @@ package jumpr;
 
 import javafx.scene.canvas.GraphicsContext;
 
-/** Die Spielfigur: laufen, rennen, springen, auf Plattformen mitfahren. */
+/** Die Spielfigur: laufen, springen, wachsen, Superkraft und Waffen. */
 public class Spieler extends Figur {
+
+    public static final int KLEIN = 50;
+    private static final int GROSS = 70;
 
     // Geschwindigkeiten in Pixel pro Sekunde
     private static final double LAUFEN = 220;
     private static final double RENNEN = 360;
     private static final double SPRUNG = 760;
     private static final double ABPRALLEN = 450;
+    private static final double TRAMPOLIN = 1120;
+
+    // Zeiten in Sekunden
+    private static final double SUPERKRAFT = 6;
+    private static final double ANGRIFF_PAUSE = 0.6;
 
     private final int figur;
     private boolean nachRechts = true;
-    private boolean stark = false;
+    private double superZeit = 0;
     private double schutzZeit = 0;
+    private double angriffZeit = 0;
     private double yVorher;
     private Plattform plattform;
+    private Waffe waffe = Waffe.KEINE;
 
     public Spieler(double x, double y, int figur) {
-        super(x, y, 30, 40);
+        super(x, y, 30, KLEIN);
         this.figur = figur;
         this.yVorher = y;
     }
 
     /** Ein Schritt im Spiel. Gibt true zurück, wenn die Figur gerade abspringt. */
     public boolean bewege(Steuerung steuerung, Level level, double zeit) {
-        yVorher = y;
         schutzZeit = Math.max(0, schutzZeit - zeit);
+        superZeit = Math.max(0, superZeit - zeit);
+        angriffZeit = Math.max(0, angriffZeit - zeit);
         if (plattform != null) {
-            bewegeX(plattform.getWeg(), level);
+            bewegeX(plattform.getWegX(), level);
+            y += plattform.getWegY();
         }
+        yVorher = y;
 
         double tempo = steuerung.rennen() ? RENNEN : LAUFEN;
         if (steuerung.links()) {
@@ -55,46 +68,108 @@ public class Spieler extends Figur {
     private void landeAufPlattform(Level level) {
         plattform = null;
         for (Plattform p : level.getPlattformen()) {
-            if (tempoY >= 0 && beruehrt(p) && yVorher + hoehe <= p.getY() + 1) {
+            // Fährt die Plattform nach oben, zählt ihre Höhe vor der Bewegung
+            double kante = p.getY() + Math.max(0, -p.getWegY());
+            if (tempoY >= 0 && beruehrt(p) && yVorher + hoehe <= kante + 1) {
                 y = p.getY() - hoehe;
                 tempoY = 0;
                 aufBoden = true;
                 plattform = p;
+                p.betreten();
             }
         }
     }
 
-    /** Kommt die Figur von oben auf den Gegner? */
-    public boolean springtAuf(Gegner gegner) {
-        return y > yVorher && yVorher + hoehe <= gegner.y + gegner.hoehe / 2;
+    /** Kommt die Figur von oben auf das Objekt? */
+    public boolean springtAuf(Objekt objekt) {
+        return y > yVorher && yVorher + hoehe <= objekt.y + objekt.hoehe / 2;
     }
 
     public void pralleAb() {
         tempoY = -ABPRALLEN;
     }
 
+    public void nimmTrampolin() {
+        tempoY = -TRAMPOLIN;
+    }
+
     /** Ein Treffer. Gibt true zurück, wenn er ein Leben kostet. */
     public boolean wirdGetroffen() {
-        if (schutzZeit > 0) {
+        if (schutzZeit > 0 || istSuper()) {
             return false;
         }
-        if (stark) {
-            stark = false;
+        if (istGross()) {
+            setzeGroesse(KLEIN);
             schutzZeit = 1.5;
             return false;
         }
         return true;
     }
 
-    public void machStark() {
-        stark = true;
+    /** Der Energydrink macht groß. */
+    public void werdeGross(Level level) {
+        setzeGroesse(GROSS);
+        // Ist oben ein Block, rutscht die Figur nach unten, bis sie Platz hat
+        for (int i = 0; i < GROSS && steckInBlock(level); i++) {
+            y++;
+        }
+    }
+
+    /** Die Füße bleiben dabei auf derselben Höhe. */
+    private void setzeGroesse(double neu) {
+        y += hoehe - neu;
+        yVorher += hoehe - neu;
+        hoehe = neu;
+    }
+
+    /** Der Stern macht für 6 Sekunden unverwundbar. */
+    public void starteSuperkraft() {
+        superZeit = SUPERKRAFT;
+    }
+
+    /** Gibt true zurück, wenn gerade ein neuer Angriff beginnt. */
+    public boolean greiftAn(Steuerung steuerung) {
+        if (waffe == Waffe.KEINE || !steuerung.angreifen() || angriffZeit > 0) {
+            return false;
+        }
+        angriffZeit = ANGRIFF_PAUSE;
+        return true;
+    }
+
+    /** Sind die Schwerter nah genug am Gegner und zeigen sie zu ihm? */
+    public boolean erreicht(Gegner gegner) {
+        double abstand = nachRechts ? gegner.x - (x + breite) : x - (gegner.x + gegner.breite);
+        return abstand < 60 && abstand > -gegner.breite - breite
+                && y < gegner.y + gegner.hoehe && y + hoehe > gegner.y;
+    }
+
+    public Geschoss erstelleRakete() {
+        return new Geschoss(nachRechts ? x + breite : x - 26, y + hoehe * 0.3, nachRechts, false);
+    }
+
+    public boolean istGross() {
+        return hoehe == GROSS;
+    }
+
+    public boolean istSuper() {
+        return superZeit > 0;
+    }
+
+    public Waffe getWaffe() {
+        return waffe;
+    }
+
+    public void setWaffe(Waffe waffe) {
+        this.waffe = waffe;
     }
 
     @Override
     public void zeichne(GraphicsContext g) {
         // Nach einem Treffer blinkt die Figur kurz
         if ((int) (schutzZeit * 10) % 2 == 0) {
-            Grafik.zeichneSpieler(g, x, y, nachRechts, figur, stark);
+            double schritt = aufBoden ? Math.sin(x / 9) : 0.8;
+            FigurenGrafik.zeichneSpieler(g, x + breite / 2, y + hoehe, hoehe / KLEIN, nachRechts, schritt,
+                    figur, superZeit, waffe, angriffZeit > ANGRIFF_PAUSE - 0.25);
         }
     }
 }

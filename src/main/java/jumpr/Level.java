@@ -20,6 +20,10 @@ public class Level {
     private final List<Muenze> muenzen = new ArrayList<>();
     private final List<Gegner> gegner = new ArrayList<>();
     private final List<Plattform> plattformen = new ArrayList<>();
+    private final List<Stacheln> stacheln = new ArrayList<>();
+    private final List<Trampolin> trampoline = new ArrayList<>();
+    private final List<Kiste> kisten = new ArrayList<>();
+    private final boolean duester;
     private Zieltor zieltor;
     private double startX;
     private double startY;
@@ -27,12 +31,17 @@ public class Level {
     public Level(String name) {
         List<String> zeilen = lade("/level/" + name + ".txt");
         felder = new char[zeilen.size()][];
+        duester = istBosslevel(name);
         for (int zeile = 0; zeile < felder.length; zeile++) {
             felder[zeile] = zeilen.get(zeile).toCharArray();
             for (int spalte = 0; spalte < felder[zeile].length; spalte++) {
                 erstelleObjekt(felder[zeile][spalte], spalte * BLOCK, zeile * BLOCK);
             }
         }
+    }
+
+    public static boolean istBosslevel(String name) {
+        return name.equals(NAMEN[NAMEN.length - 1]);
     }
 
     private List<String> lade(String datei) {
@@ -48,13 +57,21 @@ public class Level {
         double unten = y + BLOCK;
         switch (zeichen) {
             case 'o' -> muenzen.add(new Muenze(x + 10, y + 10));
-            case 'G' -> gegner.add(new Gegner(x + 5, unten - 28));
-            case 'X' -> gegner.add(new Boss(x, unten - 70));
-            case 'P' -> plattformen.add(new Plattform(x, y));
+            case 'G' -> gegner.add(new Golem(x, unten));
+            case 'K' -> gegner.add(new Zyklop(x, unten));
+            case 'A' -> gegner.add(new Flugauge(x, y));
+            case 'X' -> gegner.add(new Boss(x, unten));
+            case 'P' -> plattformen.add(new Plattform(x, y, 4 * BLOCK, 0));
+            case 'H' -> plattformen.add(new Plattform(x, y, 0, 4 * BLOCK));
+            case 'F' -> plattformen.add(new Fallplattform(x, y));
+            case '^' -> stacheln.add(new Stacheln(x, unten));
+            case 'T' -> trampoline.add(new Trampolin(x, unten));
+            case '1' -> kisten.add(new Kiste(x, Waffe.BAZOOKA));
+            case '2' -> kisten.add(new Kiste(x, Waffe.SCHWERTER));
             case 'Z' -> zieltor = new Zieltor(x, unten - 120);
             case 'S' -> {
                 startX = x;
-                startY = unten - 40;
+                startY = unten - Spieler.KLEIN;
             }
             default -> { }
         }
@@ -69,7 +86,7 @@ public class Level {
             return false;
         }
         char zeichen = felder[zeile][spalte];
-        return zeichen == '#' || zeichen == 'B' || zeichen == 'b';
+        return zeichen == '#' || zeichen == 'B' || zeichen == 'b' || zeichen == 'W';
     }
 
     /** Leert einen Bonusblock. Gibt true zurück, wenn dort noch einer voll war. */
@@ -78,6 +95,15 @@ public class Level {
             return false;
         }
         felder[zeile][spalte] = 'b';
+        return true;
+    }
+
+    /** Zerstört einen Ziegel. Gibt true zurück, wenn dort einer war. */
+    public boolean zerstoereZiegel(int spalte, int zeile) {
+        if (!istBlock(spalte, zeile) || felder[zeile][spalte] != 'W') {
+            return false;
+        }
+        felder[zeile][spalte] = '.';
         return true;
     }
 
@@ -90,9 +116,11 @@ public class Level {
                 char zeichen = felder[zeile][spalte];
                 if (zeichen == '#') {
                     boolean mitGras = !istBlock(spalte, zeile - 1);
-                    Grafik.zeichneBlock(g, spalte * BLOCK, zeile * BLOCK, mitGras);
+                    Grafik.zeichneBlock(g, spalte * BLOCK, zeile * BLOCK, mitGras, duester);
                 } else if (zeichen == 'B' || zeichen == 'b') {
                     Grafik.zeichneBonusblock(g, spalte * BLOCK, zeile * BLOCK, zeichen == 'B');
+                } else if (zeichen == 'W') {
+                    Grafik.zeichneZiegel(g, spalte * BLOCK, zeile * BLOCK);
                 }
             }
         }
@@ -120,6 +148,24 @@ public class Level {
 
     public List<Plattform> getPlattformen() {
         return plattformen;
+    }
+
+    public List<Stacheln> getStacheln() {
+        return stacheln;
+    }
+
+    public List<Trampolin> getTrampoline() {
+        return trampoline;
+    }
+
+    /** Die Kisten, die im Kampf gegen den Boss herunterfallen. */
+    public List<Kiste> getKisten() {
+        return kisten;
+    }
+
+    /** Das Bosslevel spielt in der Nacht. */
+    public boolean istDuester() {
+        return duester;
     }
 
     public Zieltor getZieltor() {

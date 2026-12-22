@@ -8,7 +8,7 @@ public abstract class Objekt {
     protected double x;
     protected double y;
     protected final double breite;
-    protected final double hoehe;
+    protected double hoehe;
 
     protected Objekt(double x, double y, double breite, double hoehe) {
         this.x = x;

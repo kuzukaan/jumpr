@@ -1,21 +1,20 @@
 package jumpr;
 
-import javafx.scene.canvas.GraphicsContext;
+/** Oberklasse für alle Monster: hin und her laufen, Treffer einstecken. */
+public abstract class Gegner extends Figur {
 
-/** Ein Gegner, der hin und her läuft und bei einem Treffer besiegt ist. */
-public class Gegner extends Figur {
+    protected double tempoX;
+    protected int leben;
+    protected double schutzZeit = 0;
 
-    protected double tempoX = -70;
-
-    public Gegner(double x, double y) {
-        this(x, y, 34, 28);
-    }
-
-    protected Gegner(double x, double y, double breite, double hoehe) {
+    protected Gegner(double x, double y, double breite, double hoehe, double tempo, int leben) {
         super(x, y, breite, hoehe);
+        this.tempoX = -tempo;
+        this.leben = leben;
     }
 
     public void bewege(Level level, Spieler spieler, double zeit) {
+        schutzZeit = Math.max(0, schutzZeit - zeit);
         falle(level, zeit);
         boolean wand = bewegeX(tempoX * zeit, level);
         if (wand || amAbgrund(level)) {
@@ -29,18 +28,22 @@ public class Gegner extends Figur {
         return aufBoden && !level.istBlock(spalte, zeileUnten() + 1);
     }
 
-    /** Ein Treffer von oben. Gibt true zurück, wenn der Gegner besiegt ist. */
-    public boolean wirdGetroffen() {
-        return true;
+    public void wirdGetroffen(int schaden) {
+        leben -= schaden;
+        schutzZeit = 0.35;
     }
 
-    /** Kann der Gegner gerade verletzen und verletzt werden? */
+    public boolean istBesiegt() {
+        return leben <= 0;
+    }
+
+    /** Direkt nach einem Treffer kann ein Monster kurz nichts machen. */
     public boolean istAktiv() {
-        return true;
+        return schutzZeit == 0;
     }
 
-    @Override
-    public void zeichne(GraphicsContext g) {
-        Grafik.zeichneGegner(g, x, y);
+    /** Nach einem Treffer blinkt das Monster. */
+    protected boolean istSichtbar() {
+        return (int) (schutzZeit * 12) % 2 == 0;
     }
 }

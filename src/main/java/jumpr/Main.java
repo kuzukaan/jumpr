@@ -98,7 +98,8 @@ public class Main extends Application {
     }
 
     public void starteLevel(int nr) {
-        ton.spieleMusik(nr == Level.NAMEN.length - 1 ? "musik_boss" : "musik_level");
+        // Jedes Level hat sein eigenes Lied
+        ton.spieleMusik("musik_" + Level.NAMEN[nr]);
         new LevelScreen(this, nr).zeige();
     }
 

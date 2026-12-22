@@ -9,8 +9,11 @@ Team TrojanHorses: Emanuel, Shervin, Daud und Kaan
 
 ## Funktionen
 
-- Eine Welt mit vier Leveln, das letzte mit Boss
-- Gegner, Münzen, Bonusblöcke und bewegte Plattformen
+- Eine Welt mit vier Leveln, jedes mit eigener Musik
+- Golems, Zyklopen und fliegende Augen
+- Energydrink macht groß, der Stern gibt 6 Sekunden Superkraft
+- Stacheln, Trampoline, Ziegel, bewegte und morsche Plattformen
+- Endkampf gegen einen Dämon, mit Bazooka oder Schwertern aus der Kiste
 - Drei Spielfiguren, drei Spielstände und Highscores
 - Sterne und Bestzeit für jedes Level
 - Pausemenü, Musik, Soundeffekte und Vollbild
@@ -41,8 +44,19 @@ auf Windows, Linux und Macs ab M1. Auch dafür braucht man Java 21.
 
 ## Ziel des Spiels
 
-Erreiche in jedem Level das Zieltor. Spring auf Gegner, sammle Münzen und besiege in 1-4 den Boss
-mit drei Treffern. Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle Münzen.
+Erreiche in jedem Level das Zieltor. Spring auf Gegner und sammle Münzen.
+Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle Münzen.
+
+- **Bonusblock:** Wer klein ist, bekommt einen Energydrink und wird groß. Wer groß ist, bekommt einen Stern.
+- **Groß:** hält einen Treffer aus und zerstört Ziegel mit dem Kopf.
+- **Stern:** 6 Sekunden unverwundbar, Gegner nehmen bei Berührung Schaden.
+- **Endboss:** hat 16 Leben. Bei der Hälfte fallen zwei Kisten herunter, man darf eine nehmen.
+
+| Angriff | Schaden |
+|---|---|
+| Draufspringen | 1 |
+| Schwerter | 2 |
+| Bazooka | besiegt den Boss sofort |
 
 ## Steuerung
 
@@ -51,6 +65,7 @@ mit drei Treffern. Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekun
 | Laufen | ← → oder A D |
 | Springen | Leertaste oder W |
 | Rennen | Shift |
+| Angreifen (mit Waffe) | E |
 | Pause | Esc |
 | Menü | ↑ ↓ und Enter, oder Maus |
 
@@ -67,7 +82,8 @@ mit drei Treffern. Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekun
 | `Spielstand`, `Einstellungen` | Die Daten, die gespeichert werden |
 | `Ton` | Musik und Soundeffekte |
 | `Texte` | Texte auf Deutsch und Englisch |
-| `Grafik` | Zeichnet Figuren, Blöcke und Hintergrund aus einfachen Formen |
+| `Grafik` | Zeichnet Blöcke, Gegenstände und Hintergrund aus einfachen Formen |
+| `FigurenGrafik`, `MonsterGrafik` | Zeichnen die Spielfiguren und die Monster |
 | `Stil` | Farben und Schriften der Menüs |
 
 **Spiel**
@@ -78,8 +94,13 @@ mit drei Treffern. Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekun
 | `Level` | Lädt das Level aus der Textdatei |
 | `Objekt` | Oberklasse: Position, Größe, Berührung |
 | `Figur` | Objekt mit Schwerkraft und Kollision |
-| `Spieler`, `Gegner`, `Boss`, `Extra` | Figuren (`Boss` ist ein besonderer `Gegner`) |
-| `Muenze`, `Plattform`, `Zieltor` | Objekte ohne Schwerkraft |
+| `Spieler` | Die Spielfigur |
+| `Gegner` | Oberklasse für `Golem`, `Zyklop`, `Flugauge` und `Boss` |
+| `Extra`, `Kiste` | Energydrink oder Stern, Kiste mit Waffe |
+| `Waffe` | Die Waffen und ihr Schaden |
+| `Geschoss` | Feuerball oder Rakete |
+| `Plattform`, `Fallplattform` | Bewegte und morsche Plattform |
+| `Muenze`, `Stacheln`, `Trampolin`, `Zieltor` | Objekte, die sich nicht bewegen |
 
 **Screens**
 
@@ -107,10 +128,18 @@ Jedes Level braucht genau ein `S` und ein `Z`.
 | `S` | Start der Spielfigur |
 | `Z` | Zieltor |
 | `o` | Münze |
-| `G` | Gegner |
+| `G` | Golem (2 Treffer) |
+| `K` | Zyklop |
+| `A` | Fliegendes Auge |
 | `X` | Boss |
+| `1` `2` | Kiste mit Bazooka, Kiste mit Schwertern |
 | `B` | Bonusblock |
+| `W` | Ziegel |
+| `^` | Stacheln |
+| `T` | Trampolin |
 | `P` | Bewegte Plattform (2 Felder breit, fährt 4 Felder nach rechts) |
+| `H` | Aufzug (fährt 4 Felder nach oben) |
+| `F` | Morsche Plattform, fällt nach dem Betreten |
 | `.` | Luft |
 
 ## Spielstände

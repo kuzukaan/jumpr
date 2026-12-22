@@ -9,6 +9,7 @@ import javafx.scene.paint.Stop;
 import javafx.scene.shape.ArcType;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.text.TextAlignment;
 
 /** Zeichnet alle Figuren und Hintergründe aus einfachen Formen. */
 public class Grafik {
@@ -16,46 +17,43 @@ public class Grafik {
     private static final Color DUNKEL = Color.web("#2b2440");
     private static final Color GOLD = Color.web("#ffc83d");
 
-    /** Die drei Spielfiguren unterscheiden sich in der Farbe von Kleidung und Umhang. */
-    private static final Color[] KLEIDUNG =
-            {Color.web("#3f6fc4"), Color.web("#3c9d6b"), Color.web("#7b56c9")};
-    private static final Color[] UMHANG =
-            {Color.web("#e8405a"), Color.web("#ff8c42"), Color.web("#35b6c9")};
-    public static final int FIGUREN = KLEIDUNG.length;
 
     /** Die Landschaft als Hintergrund für alle Menüs. */
     public static Canvas erstelleHintergrund() {
         Canvas canvas = new Canvas(Main.BREITE, Main.HOEHE);
         GraphicsContext g = canvas.getGraphicsContext2D();
-        zeichneHintergrund(g, 0);
+        zeichneHintergrund(g, 0, false);
         for (int x = 0; x < Main.BREITE; x += Level.BLOCK) {
-            zeichneBlock(g, x, Main.HOEHE - Level.BLOCK, true);
+            zeichneBlock(g, x, Main.HOEHE - Level.BLOCK, true, false);
         }
         return canvas;
     }
 
-    /** Himmel, Sonne, Wolken und Hügel. Hinten bewegt sich alles langsamer als vorne. */
-    public static void zeichneHintergrund(GraphicsContext g, double kameraX) {
+    /** Himmel, Wolken und Hügel. Hinten bewegt sich alles langsamer als vorne. */
+    public static void zeichneHintergrund(GraphicsContext g, double kameraX, boolean duester) {
+        String oben = duester ? "#1a1030" : "#5aa9e6";
+        String unten = duester ? "#8c2f39" : "#fdeccb";
         g.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#5aa9e6")), new Stop(1, Color.web("#fdeccb"))));
+                new Stop(0, Color.web(oben)), new Stop(1, Color.web(unten))));
         g.fillRect(0, 0, Main.BREITE, Main.HOEHE);
 
-        g.setFill(Color.web("#fff6d6"));
+        // Sonne oder roter Mond
+        g.setFill(Color.web(duester ? "#e2574c" : "#fff6d6"));
         g.fillOval(760, 60, 80, 80);
 
-        for (int i = 0; i < 12; i++) {
+        g.setFill(Color.web(duester ? "#3a2348" : "#ffffff", 0.85));
+        for (int i = 0; i < 14; i++) {
             zeichneWolke(g, 80 + i * 330 - kameraX * 0.15, 60 + (i % 3) * 45);
         }
-        for (int i = 0; i < 12; i++) {
-            zeichneHuegel(g, -120 + i * 340 - kameraX * 0.3, 210, Color.web("#a9d6b8"));
+        for (int i = 0; i < 14; i++) {
+            zeichneHuegel(g, -120 + i * 340 - kameraX * 0.3, 210, Color.web(duester ? "#40233f" : "#a9d6b8"));
         }
-        for (int i = 0; i < 16; i++) {
-            zeichneHuegel(g, -260 + i * 380 - kameraX * 0.5, 140, Color.web("#74bb8c"));
+        for (int i = 0; i < 18; i++) {
+            zeichneHuegel(g, -260 + i * 380 - kameraX * 0.5, 140, Color.web(duester ? "#2a1730" : "#74bb8c"));
         }
     }
 
     private static void zeichneWolke(GraphicsContext g, double x, double y) {
-        g.setFill(Color.web("#ffffff", 0.85));
         g.fillOval(x, y + 14, 60, 30);
         g.fillOval(x + 25, y, 55, 44);
         g.fillOval(x + 60, y + 12, 60, 32);
@@ -67,74 +65,22 @@ public class Grafik {
     }
 
     /** Ein Block aus Erde. Ist darüber frei, wächst oben Gras. */
-    public static void zeichneBlock(GraphicsContext g, double x, double y, boolean mitGras) {
+    public static void zeichneBlock(GraphicsContext g, double x, double y, boolean mitGras, boolean duester) {
         int b = Level.BLOCK;
-        g.setFill(Color.web("#a8683f"));
+        g.setFill(Color.web(duester ? "#4a3a4f" : "#a8683f"));
         g.fillRect(x, y, b, b);
-        g.setFill(Color.web("#8f5433"));
+        g.setFill(Color.web(duester ? "#392b3f" : "#8f5433"));
         g.fillRoundRect(x + 7, y + 22, 12, 7, 5, 5);
         g.fillRoundRect(x + 26, y + 32, 11, 6, 5, 5);
         if (mitGras) {
-            g.setFill(Color.web("#4f9d4a"));
+            g.setFill(Color.web(duester ? "#7a2f3a" : "#4f9d4a"));
             g.fillRect(x, y, b, 13);
             for (int i = 0; i < 3; i++) {
                 g.fillOval(x + i * 15, y + 7, 15, 12);
             }
-            g.setFill(Color.web("#83cf62"));
+            g.setFill(Color.web(duester ? "#b5483f" : "#83cf62"));
             g.fillRect(x, y, b, 6);
         }
-    }
-
-    /** Die Spielfigur: ein kleiner Trojaner mit Helm, 30 x 40 Pixel. */
-    public static void zeichneSpieler(GraphicsContext g, double x, double y,
-                                      boolean nachRechts, int figur, boolean stark) {
-        g.save();
-        g.translate(x, y);
-        if (!nachRechts) {
-            // Spiegeln, damit die Figur nach links schaut
-            g.translate(30, 0);
-            g.scale(-1, 1);
-        }
-        // Umhang, Beine, Körper
-        g.setFill(UMHANG[figur].darker());
-        g.fillPolygon(new double[]{8, 8, -5}, new double[]{20, 34, 35}, 3);
-        g.setFill(DUNKEL);
-        g.fillRoundRect(6, 32, 8, 8, 3, 3);
-        g.fillRoundRect(17, 32, 8, 8, 3, 3);
-        g.setFill(KLEIDUNG[figur]);
-        g.fillRoundRect(5, 19, 21, 16, 7, 7);
-        g.setFill(GOLD);
-        g.fillRect(5, 28, 21, 3);
-        // Gesicht, Helm, Helmbusch
-        g.setFill(Color.web("#ffd9b0"));
-        g.fillRoundRect(6, 6, 21, 16, 8, 8);
-        g.setFill(DUNKEL);
-        g.fillOval(20, 12, 4, 6);
-        g.setFill(GOLD);
-        g.fillArc(3, 1, 25, 22, 0, 180, ArcType.ROUND);
-        g.fillRoundRect(3, 10, 9, 12, 4, 4);
-        g.setFill(UMHANG[figur]);
-        g.fillRoundRect(4, -3, 19, 6, 6, 6);
-        g.fillRoundRect(0, -1, 7, 12, 6, 6);
-        if (stark) {
-            zeichneSchild(g, 14, 16);
-        }
-        g.restore();
-    }
-
-    /** Ein Gegner: runder Schleim, 34 x 28 Pixel. */
-    public static void zeichneGegner(GraphicsContext g, double x, double y) {
-        g.setFill(Color.web("#7a4fc0"));
-        g.fillArc(x, y, 34, 50, 0, 180, ArcType.ROUND);
-        g.fillRoundRect(x, y + 18, 34, 10, 6, 6);
-        g.setFill(Color.web("#a27fe0"));
-        g.fillOval(x + 6, y + 4, 9, 6);
-        g.setFill(Color.WHITE);
-        g.fillOval(x + 6, y + 10, 9, 10);
-        g.fillOval(x + 19, y + 10, 9, 10);
-        g.setFill(DUNKEL);
-        g.fillOval(x + 7, y + 13, 5, 6);
-        g.fillOval(x + 20, y + 13, 5, 6);
     }
 
     /** Eine Münze, 24 x 24 Pixel. */
@@ -168,29 +114,6 @@ public class Grafik {
         g.fillOval(x + 34, y + 4, 12, 12);
     }
 
-    /** Der Boss, 84 x 70 Pixel. Die Punkte über ihm sind seine Leben. */
-    public static void zeichneBoss(GraphicsContext g, double x, double y, int leben) {
-        g.setFill(Color.web("#a82f4e"));
-        g.fillArc(x, y, 84, 125, 0, 180, ArcType.ROUND);
-        g.fillRoundRect(x, y + 50, 84, 20, 12, 12);
-        // Hörner
-        g.setFill(Color.web("#fdeccb"));
-        g.fillPolygon(new double[]{x + 8, x + 24, x + 6}, new double[]{y + 20, y + 6, y - 10}, 3);
-        g.fillPolygon(new double[]{x + 76, x + 60, x + 78}, new double[]{y + 20, y + 6, y - 10}, 3);
-        // Augen und Mund
-        g.setFill(Color.WHITE);
-        g.fillOval(x + 18, y + 20, 20, 22);
-        g.fillOval(x + 46, y + 20, 20, 22);
-        g.setFill(DUNKEL);
-        g.fillOval(x + 25, y + 28, 9, 11);
-        g.fillOval(x + 50, y + 28, 9, 11);
-        g.fillRoundRect(x + 26, y + 50, 32, 8, 8, 8);
-        g.setFill(GOLD);
-        for (int i = 0; i < leben; i++) {
-            g.fillOval(x + 18 + i * 18, y - 28, 12, 12);
-        }
-    }
-
     /** Der Bonusblock: voll mit Stern, leer nur grau. */
     public static void zeichneBonusblock(GraphicsContext g, double x, double y, boolean voll) {
         int b = Level.BLOCK;
@@ -205,22 +128,114 @@ public class Grafik {
         }
     }
 
-    /** Der Schild aus dem Bonusblock, 28 x 28 Pixel. */
-    public static void zeichneSchild(GraphicsContext g, double x, double y) {
-        g.setFill(Color.web("#b06f1f"));
-        g.fillOval(x, y, 28, 28);
-        g.setFill(GOLD);
-        g.fillOval(x + 3, y + 3, 22, 22);
-        g.setFill(Color.web("#e8405a"));
-        g.fillOval(x + 9, y + 9, 10, 10);
+    /** Eine Plattform, 90 x 16 Pixel. Morsche Plattformen sind rot und haben Risse. */
+    public static void zeichnePlattform(GraphicsContext g, double x, double y, boolean morsch) {
+        g.setFill(Color.web(morsch ? "#8c3a34" : "#8a5a34"));
+        g.fillRoundRect(x, y, 90, 16, 8, 8);
+        g.setFill(Color.web(morsch ? "#d9776a" : "#c98d55"));
+        g.fillRoundRect(x, y, 90, 9, 8, 8);
+        if (morsch) {
+            g.setStroke(DUNKEL);
+            g.setLineWidth(1.5);
+            for (int i = 0; i < 3; i++) {
+                g.strokeLine(x + 20 + i * 25, y, x + 15 + i * 25, y + 15);
+            }
+        }
     }
 
-    /** Eine bewegte Plattform, 90 x 16 Pixel. */
-    public static void zeichnePlattform(GraphicsContext g, double x, double y) {
-        g.setFill(Color.web("#8a5a34"));
-        g.fillRoundRect(x, y, 90, 16, 8, 8);
-        g.setFill(Color.web("#c98d55"));
-        g.fillRoundRect(x, y, 90, 9, 8, 8);
+    /** Ein Ziegel, den eine große Figur zerstören kann. */
+    public static void zeichneZiegel(GraphicsContext g, double x, double y) {
+        g.setFill(Color.web("#e0b48c"));
+        g.fillRect(x, y, 45, 45);
+        g.setFill(Color.web("#c0583c"));
+        for (int reihe = 0; reihe < 3; reihe++) {
+            int breit = reihe % 2 == 0 ? 27 : 12;
+            g.fillRect(x + 1, y + 1 + reihe * 15, breit, 13);
+            g.fillRect(x + breit + 3, y + 1 + reihe * 15, 41 - breit, 13);
+        }
+    }
+
+    /** Drei Spitzen, y ist der Boden. */
+    public static void zeichneStacheln(GraphicsContext g, double x, double y) {
+        for (int i = 0; i < 3; i++) {
+            double links = x + i * 15;
+            g.setFill(Color.web("#8c95a3"));
+            g.fillPolygon(new double[] {links, links + 7.5, links + 15}, new double[] {y, y - 26, y}, 3);
+            g.setFill(Color.web("#dfe5ee"));
+            g.fillPolygon(new double[] {links + 2, links + 7.5, links + 7.5}, new double[] {y, y - 26, y}, 3);
+        }
+    }
+
+    public static void zeichneTrampolin(GraphicsContext g, double x, double y) {
+        g.setStroke(Color.web("#8c95a3"));
+        g.setLineWidth(3);
+        g.strokePolyline(new double[] {x + 10, x + 35, x + 10, x + 35},
+                new double[] {y + 18, y + 14, y + 10, y + 6}, 4);
+        g.setFill(DUNKEL);
+        g.fillRoundRect(x + 3, y + 16, 39, 4, 3, 3);
+        g.setFill(Color.web("#e8405a"));
+        g.fillRoundRect(x, y, 45, 7, 6, 6);
+    }
+
+    /** Eine Dose mit Flügeln, 28 x 32 Pixel. */
+    public static void zeichneEnergydrink(GraphicsContext g, double x, double y) {
+        g.setFill(Color.WHITE);
+        g.fillPolygon(new double[] {x + 7, x - 7, x + 7}, new double[] {y + 10, y + 3, y + 20}, 3);
+        g.fillPolygon(new double[] {x + 21, x + 35, x + 21}, new double[] {y + 10, y + 3, y + 20}, 3);
+        g.setFill(Color.web("#1f3f94"));
+        g.fillRoundRect(x + 5, y, 18, 32, 6, 6);
+        g.setFill(Color.web("#d5dce6"));
+        g.fillPolygon(new double[] {x + 5, x + 23, x + 23, x + 5}, new double[] {y + 19, y + 9, y + 20, y + 29}, 4);
+        g.fillRoundRect(x + 6, y, 16, 3, 3, 3);
+        g.setFill(GOLD);
+        g.fillOval(x + 8, y + 12, 12, 12);
+        g.setFill(Color.web("#d3202c"));
+        g.fillPolygon(new double[] {x + 15, x + 10, x + 14, x + 13, x + 18, x + 14},
+                new double[] {y + 11, y + 19, y + 18, y + 25, y + 16, y + 17}, 6);
+    }
+
+    public static void zeichneStern(GraphicsContext g, double x, double y) {
+        double[] eckenX = new double[10];
+        double[] eckenY = new double[10];
+        for (int i = 0; i < 10; i++) {
+            // Außen und innen liegende Ecken wechseln sich ab
+            double radius = i % 2 == 0 ? 17 : 8;
+            double winkel = Math.toRadians(i * 36 - 90);
+            eckenX[i] = x + 14 + Math.cos(winkel) * radius;
+            eckenY[i] = y + 17 + Math.sin(winkel) * radius;
+        }
+        g.setFill(GOLD);
+        g.fillPolygon(eckenX, eckenY, 10);
+        g.setStroke(Color.web("#d9922b"));
+        g.setLineWidth(2);
+        g.strokePolygon(eckenX, eckenY, 10);
+        g.setFill(DUNKEL);
+        g.fillOval(x + 9, y + 14, 3, 6);
+        g.fillOval(x + 16, y + 14, 3, 6);
+    }
+
+    /** Der Lebensbalken vom Boss. "anteil" geht von 0 bis 1. */
+    public static void zeichneBossLeben(GraphicsContext g, String name, double anteil) {
+        g.setFill(Color.web("#2b2440", 0.75));
+        g.fillRoundRect(280, 70, 400, 40, 16, 16);
+        g.setFill(Color.WHITE);
+        g.setFont(Font.font("SansSerif", FontWeight.BOLD, 13));
+        g.fillText(name, 296, 86);
+        g.setFill(Color.web("#5a5170"));
+        g.fillRoundRect(296, 92, 368, 10, 8, 8);
+        g.setFill(Color.web("#e8405a"));
+        g.fillRoundRect(296, 92, 368 * anteil, 10, 8, 8);
+    }
+
+    /** Ein kurzer Hinweis unten im Bild. */
+    public static void zeichneHinweis(GraphicsContext g, String text) {
+        g.setFill(Color.web("#2b2440", 0.75));
+        g.fillRoundRect(250, 494, 460, 32, 16, 16);
+        g.setFill(Color.WHITE);
+        g.setFont(Font.font("SansSerif", FontWeight.BOLD, 14));
+        g.setTextAlign(TextAlignment.CENTER);
+        g.fillText(text, 480, 515);
+        g.setTextAlign(TextAlignment.LEFT);
     }
 
     /** Die Leiste oben im Level: abwechselnd Beschriftung und Wert. */
@@ -236,16 +251,5 @@ public class Grafik {
             g.setFont(Font.font("SansSerif", FontWeight.BOLD, 19));
             g.fillText(werte[i], x, 52);
         }
-    }
-
-    /** Eine Figur in der Auswahl für ein neues Spiel, doppelt so groß. */
-    public static void zeichneAuswahl(GraphicsContext g, double x, double y, int figur, boolean gewaehlt) {
-        g.setFill(gewaehlt ? Color.web("#ffe9a3") : Color.web("#e6e3ee"));
-        g.fillRoundRect(x, y, 84, 86, 14, 14);
-        g.save();
-        g.translate(x + 14, y + 6);
-        g.scale(1.8, 1.8);
-        zeichneSpieler(g, 0, 3, true, figur, false);
-        g.restore();
     }
 }

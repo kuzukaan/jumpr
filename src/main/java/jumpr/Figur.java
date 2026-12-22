@@ -48,7 +48,7 @@ public abstract class Figur extends Objekt {
     }
 
     /** Prüft alle Felder, auf denen die Figur gerade steht. */
-    private boolean steckInBlock(Level level) {
+    protected boolean steckInBlock(Level level) {
         for (int zeile = zeileOben(); zeile <= zeileUnten(); zeile++) {
             for (int spalte = spalteLinks(); spalte <= spalteRechts(); spalte++) {
                 if (level.istBlock(spalte, zeile)) {

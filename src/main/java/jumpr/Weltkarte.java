@@ -99,7 +99,7 @@ public class Weltkarte {
 
     private void zeichne() {
         GraphicsContext g = karte.getGraphicsContext2D();
-        Grafik.zeichneHintergrund(g, 0);
+        Grafik.zeichneHintergrund(g, 0, false);
 
         g.setStroke(Color.web("#fff6d6"));
         g.setLineWidth(8);
@@ -109,7 +109,7 @@ public class Weltkarte {
             zeichnePunkt(g, nr);
         }
         g.setTextAlign(TextAlignment.LEFT);
-        Grafik.zeichneSpieler(g, PUNKT_X[auswahl] - 15, PUNKT_Y[auswahl] - 82, true, stand.figur, false);
+        FigurenGrafik.zeichneStehend(g, PUNKT_X[auswahl], PUNKT_Y[auswahl] - 38, 1.2, stand.figur);
     }
 
     /** Gold ist geschafft, Rot ist offen, Grau ist gesperrt. */
