@@ -5,10 +5,18 @@ Team TrojanHorses: Emanuel, Shervin, Daud und Kaan
 
 ## Starten
 
-Voraussetzung ist Java 21 oder neuer.
+Voraussetzung ist ein JDK 21 oder neuer. Maven muss man nicht installieren.
 
-- **IntelliJ:** Ordner öffnen, warten bis Maven fertig geladen hat, dann `Main` starten.
-- **Terminal (mit installiertem Maven):** `mvn javafx:run`
+**Visual Studio Code**
+
+1. Die Erweiterung „Extension Pack for Java“ (Microsoft) installieren.
+2. Den Projektordner öffnen und warten, bis das Projekt fertig geladen ist.
+3. `src/main/java/jumpr/Main.java` öffnen und über `main` auf „Run“ klicken.
+
+**Terminal**
+
+- Windows: `.\mvnw.cmd javafx:run`
+- Mac und Linux: `./mvnw javafx:run`
 
 ## Steuerung
 
