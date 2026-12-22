@@ -9,12 +9,13 @@ Team TrojanHorses: Emanuel, Shervin, Daud und Kaan
 
 ## Funktionen
 
-- Eine Welt mit vier Leveln, jedes mit eigener Musik
-- Golems, Zyklopen und fliegende Augen
+- Eine Welt mit vier Leveln, jedes mit eigener Landschaft und Musik
+- Golems, Zyklopen, fliegende Augen und Höllenhunde
+- Kurze Szenen mit dem Sohn vom Schlächter
 - Energydrink macht groß, der Stern gibt 6 Sekunden Superkraft
 - Stacheln, Trampoline, Ziegel, bewegte und morsche Plattformen
-- Endkampf gegen den Schlächter, mit Bazooka oder Schwertern aus der Kiste
-- Drei Spielfiguren, drei Spielstände und Highscores
+- Endkampf gegen den Schlächter in seiner Arena, mit Bazooka oder Schwertern aus der Kiste
+- Fünf Spielfiguren, drei Spielstände und Highscores
 - Sterne und Bestzeit für jedes Level
 - Pausemenü, Musik, Soundeffekte und Vollbild
 - Deutsch und Englisch
@@ -50,7 +51,8 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 - **Bonusblock:** Wer klein ist, bekommt einen Energydrink und wird groß. Wer groß ist, bekommt einen Stern.
 - **Groß:** hält einen Treffer aus und zerstört Ziegel mit dem Kopf.
 - **Stern:** 6 Sekunden unverwundbar. Mit E schießt man blaue Energiewellen, Gegner nehmen auch bei Berührung Schaden.
-- **Endboss:** hat 20 Leben. Bei der Hälfte fallen zwei Kisten herunter, man darf eine nehmen.
+- **1-4:** Zuerst kommt der Sohn (6 Leben), dann geht es in die Arena zum Schlächter.
+- **Schlächter:** hat 20 Leben. Bei der Hälfte fallen zwei Kisten herunter, man darf eine nehmen.
 
 | Angriff | Schaden |
 |---|---|
@@ -83,7 +85,8 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 | `Spielstand`, `Einstellungen` | Die Daten, die gespeichert werden |
 | `Ton` | Musik und Soundeffekte |
 | `Texte` | Texte auf Deutsch und Englisch |
-| `Grafik` | Zeichnet Blöcke, Gegenstände und Hintergrund aus einfachen Formen |
+| `Grafik` | Zeichnet Blöcke, Gegenstände und Anzeigen aus einfachen Formen |
+| `Hintergrund`, `Landschaft` | Zeichnen Wiese, Wüste, Schnee, Hölle und Arena, `Landschaft` hat die Farben |
 | `FigurenGrafik`, `MonsterGrafik` | Zeichnen die Spielfiguren und die Monster |
 | `Stil` | Farben und Schriften der Menüs |
 
@@ -96,10 +99,13 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 | `Objekt` | Oberklasse: Position, Größe, Berührung |
 | `Figur` | Objekt mit Schwerkraft und Kollision |
 | `Spieler` | Die Spielfigur |
-| `Gegner` | Oberklasse für `Golem`, `Zyklop`, `Flugauge` und `Boss` |
+| `Gegner` | Oberklasse für `Golem`, `Zyklop`, `Flieger` und `Boss` |
+| `Flieger` | Oberklasse für `Flugauge` und `Hoellenhund` |
+| `Boss`, `Sohn` | Der Schlächter und sein Sohn (`Sohn` erbt von `Boss`) |
+| `Szene` | Kurze Szenen, in denen jemand spricht |
 | `Extra`, `Kiste` | Energydrink oder Stern, Kiste mit Waffe |
 | `Waffe` | Die Waffen und ihr Schaden |
-| `Geschoss` | Feuerball, Rakete oder Energiewelle |
+| `Geschoss` | Feuerball, Schleim, Rakete oder Energiewelle |
 | `Plattform`, `Fallplattform` | Bewegte und morsche Plattform |
 | `Muenze`, `Stacheln`, `Trampolin`, `Zieltor` | Objekte, die sich nicht bewegen |
 
@@ -121,7 +127,7 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 
 Die Level liegen als Textdateien in `src/main/resources/level`.
 Jedes Zeichen ist ein Feld, alle 12 Zeilen müssen gleich lang sein.
-Jedes Level braucht genau ein `S` und ein `Z`.
+Jedes Level braucht genau ein `S` und ein `Z`. Nur `1-4` hat kein `Z`, dort geht es in `arena.txt` weiter.
 
 | Zeichen | Bedeutung |
 |---|---|
@@ -131,7 +137,9 @@ Jedes Level braucht genau ein `S` und ein `Z`.
 | `o` | Münze |
 | `G` | Golem (2 Treffer) |
 | `K` | Zyklop mit Schwert |
-| `A` | Fliegendes Auge |
+| `A` | Fliegendes Auge, wirft Schleim |
+| `D` | Höllenhund |
+| `N` | Sohn vom Schlächter |
 | `X` | Boss |
 | `1` `2` | Kiste mit Bazooka, Kiste mit Schwertern |
 | `B` | Bonusblock |

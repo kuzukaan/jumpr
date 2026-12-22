@@ -13,6 +13,9 @@ public class Level {
     /** Alle Level der Welt in der richtigen Reihenfolge. */
     public static final String[] NAMEN = {"1-1", "1-2", "1-3", "1-4"};
 
+    /** Hier kämpft man am Ende von 1-4 gegen den Schlächter. */
+    public static final String ARENA = "arena";
+
     /** Seitenlänge eines Blocks in Pixel. */
     public static final int BLOCK = 45;
 
@@ -23,7 +26,8 @@ public class Level {
     private final List<Stacheln> stacheln = new ArrayList<>();
     private final List<Trampolin> trampoline = new ArrayList<>();
     private final List<Kiste> kisten = new ArrayList<>();
-    private final boolean duester;
+    private final String name;
+    private final Landschaft landschaft;
     private Zieltor zieltor;
     private double startX;
     private double startY;
@@ -31,17 +35,14 @@ public class Level {
     public Level(String name) {
         List<String> zeilen = lade("/level/" + name + ".txt");
         felder = new char[zeilen.size()][];
-        duester = istBosslevel(name);
+        this.name = name;
+        landschaft = Landschaft.fuer(name);
         for (int zeile = 0; zeile < felder.length; zeile++) {
             felder[zeile] = zeilen.get(zeile).toCharArray();
             for (int spalte = 0; spalte < felder[zeile].length; spalte++) {
                 erstelleObjekt(felder[zeile][spalte], spalte * BLOCK, zeile * BLOCK);
             }
         }
-    }
-
-    public static boolean istBosslevel(String name) {
-        return name.equals(NAMEN[NAMEN.length - 1]);
     }
 
     private List<String> lade(String datei) {
@@ -60,6 +61,8 @@ public class Level {
             case 'G' -> gegner.add(new Golem(x, unten));
             case 'K' -> gegner.add(new Zyklop(x, unten));
             case 'A' -> gegner.add(new Flugauge(x, y));
+            case 'D' -> gegner.add(new Hoellenhund(x, unten));
+            case 'N' -> gegner.add(new Sohn(x, unten));
             case 'X' -> gegner.add(new Boss(x, unten));
             case 'P' -> plattformen.add(new Plattform(x, y, 4 * BLOCK, 0));
             case 'H' -> plattformen.add(new Plattform(x, y, 0, 4 * BLOCK));
@@ -71,7 +74,7 @@ public class Level {
             case 'Z' -> zieltor = new Zieltor(x, unten - 120);
             case 'S' -> {
                 startX = x;
-                startY = unten - Spieler.KLEIN;
+                startY = unten;
             }
             default -> { }
         }
@@ -116,7 +119,7 @@ public class Level {
                 char zeichen = felder[zeile][spalte];
                 if (zeichen == '#') {
                     boolean mitGras = !istBlock(spalte, zeile - 1);
-                    Grafik.zeichneBlock(g, spalte * BLOCK, zeile * BLOCK, mitGras, duester);
+                    Grafik.zeichneBlock(g, spalte * BLOCK, zeile * BLOCK, mitGras, landschaft);
                 } else if (zeichen == 'B' || zeichen == 'b') {
                     Grafik.zeichneBonusblock(g, spalte * BLOCK, zeile * BLOCK, zeichen == 'B');
                 } else if (zeichen == 'W') {
@@ -127,7 +130,11 @@ public class Level {
     }
 
     public Spieler erstelleSpieler(int figur) {
-        return new Spieler(startX, startY, figur);
+        return new Spieler(startX, startY - Spieler.KLEIN, figur);
+    }
+
+    public void setzeAnStart(Spieler spieler) {
+        spieler.setzeAuf(startX, startY);
     }
 
     public int breite() {
@@ -163,11 +170,15 @@ public class Level {
         return kisten;
     }
 
-    /** Das Bosslevel spielt in der Nacht. */
-    public boolean istDuester() {
-        return duester;
+    public String getName() {
+        return name;
     }
 
+    public Landschaft getLandschaft() {
+        return landschaft;
+    }
+
+    /** In 1-4 gibt es kein Tor, dort ist es null. */
     public Zieltor getZieltor() {
         return zieltor;
     }

@@ -19,10 +19,13 @@ public class LevelScreen {
     private final Steuerung steuerung = new Steuerung();
     private final Canvas canvas = new Canvas(Main.BREITE, Main.HOEHE);
     private Spiel spiel;
+    private Szene szene;
     private Menue pausemenue;
     private VBox pausebox;
     private boolean pause = false;
     private long letztesBild = 0;
+    /** Sekunden seit dem Start, bewegt den Hintergrund. */
+    private double laufzeit = 0;
 
     /** Die Spielschleife: JavaFX ruft handle() ca. 60 Mal pro Sekunde auf. */
     private final AnimationTimer spielschleife = new AnimationTimer() {
@@ -33,7 +36,13 @@ public class LevelScreen {
             double zeit = Math.min((jetzt - letztesBild) / 1_000_000_000.0, 1.0 / 30);
             letztesBild = jetzt;
             if (!pause) {
-                spiel.aktualisiere(steuerung, zeit);
+                laufzeit += zeit;
+                if (szene != null) {
+                    szene.aktualisiere(zeit);
+                    pruefeSzene();
+                } else {
+                    spiel.aktualisiere(steuerung, zeit);
+                }
             }
             zeichne();
             pruefeEnde();
@@ -44,7 +53,8 @@ public class LevelScreen {
         this.main = main;
         this.stand = main.getStand();
         this.nr = nr;
-        starteNeu();
+        this.szene = Szene.amAnfang(Level.NAMEN[nr]);
+        starteNeu(false);
     }
 
     /** Wird auch aufgerufen, wenn man aus den Optionen zurückkommt. */
@@ -67,8 +77,25 @@ public class LevelScreen {
         spielschleife.start();
     }
 
-    private void starteNeu() {
+    /** Wer schon in der Arena war, fängt nach einem Fehler dort wieder an. */
+    private void starteNeu(boolean inArena) {
         spiel = new Spiel(new Level(Level.NAMEN[nr]), stand.figur, main.getTon());
+        if (inArena) {
+            spiel.betreteArena();
+        }
+        // Jedes Level hat sein eigenes Lied
+        main.getTon().spieleMusik("musik_" + spiel.getLevel().getName());
+    }
+
+    private void pruefeSzene() {
+        if (!szene.istFertig()) {
+            return;
+        }
+        szene = null;
+        if (spiel.getStatus() == Spiel.Status.SOHN_BESIEGT) {
+            spiel.betreteArena();
+            main.getTon().spieleMusik("musik_" + Level.ARENA);
+        }
     }
 
     private void taste(KeyCode taste) {
@@ -76,6 +103,10 @@ public class LevelScreen {
             setzePause(!pause);
         } else if (pause) {
             pausemenue.taste(taste);
+        } else if (szene != null) {
+            if (taste == KeyCode.ENTER) {
+                szene.weiter();
+            }
         } else {
             steuerung.druecken(taste);
         }
@@ -91,7 +122,8 @@ public class LevelScreen {
         switch (punkt) {
             case 0 -> setzePause(false);
             case 1 -> {
-                starteNeu();
+                szene = null;
+                starteNeu(false);
                 setzePause(false);
             }
             case 2 -> {
@@ -106,7 +138,11 @@ public class LevelScreen {
     }
 
     private void pruefeEnde() {
-        if (spiel.getStatus() == Spiel.Status.GEWONNEN) {
+        if (spiel.getStatus() == Spiel.Status.SOHN_BESIEGT && szene == null) {
+            steuerung.allesLoslassen();
+            main.getTon().spiele("teleport");
+            szene = Szene.teleport();
+        } else if (spiel.getStatus() == Spiel.Status.GEWONNEN) {
             spielschleife.stop();
             main.getTon().spiele("ziel");
             main.zeigeErgebnis(nr, spiel);
@@ -114,7 +150,7 @@ public class LevelScreen {
             main.getTon().spiele("verloren");
             stand.leben--;
             if (stand.leben > 0) {
-                starteNeu();
+                starteNeu(spiel.getLevel().getName().equals(Level.ARENA));
             } else {
                 spielschleife.stop();
                 main.zeigeGameOver(nr);
@@ -126,7 +162,7 @@ public class LevelScreen {
     private void zeichne() {
         GraphicsContext g = canvas.getGraphicsContext2D();
         double kameraX = kameraX();
-        Grafik.zeichneHintergrund(g, kameraX, spiel.getLevel().istDuester());
+        Hintergrund.zeichne(g, spiel.getLevel().getLandschaft(), kameraX, laufzeit);
         g.save();
         g.translate(-kameraX, 0);
         spiel.zeichne(g, kameraX);
@@ -140,11 +176,13 @@ public class LevelScreen {
 
         Boss boss = spiel.getBoss();
         if (boss != null && boss.sieht(spiel.getSpieler())) {
-            Grafik.zeichneBossLeben(g, Texte.hole("boss.name"), (double) boss.getLeben() / Boss.MAX_LEBEN);
+            Grafik.zeichneBossLeben(g, Texte.hole(boss.getName()), boss.getLebensAnteil());
         }
-        if (spiel.getSpieler().istBewaffnet()) {
+        if (szene != null) {
+            szene.zeichne(g, spiel.getSpieler().getX() - kameraX);
+        } else if (spiel.getSpieler().istBewaffnet()) {
             Grafik.zeichneHinweis(g, Texte.hole("waffe.hinweis"));
-        } else if (boss != null && boss.istWuetend()) {
+        } else if (spiel.sindKistenDa()) {
             Grafik.zeichneHinweis(g, Texte.hole("waffe.waehlen"));
         }
     }

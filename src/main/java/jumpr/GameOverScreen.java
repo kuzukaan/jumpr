@@ -34,7 +34,7 @@ public class GameOverScreen {
         karte.setAlignment(Pos.CENTER);
         karte.setStyle(Stil.KARTE);
         karte.setMaxSize(520, 380);
-        main.zeige(new StackPane(Grafik.erstelleHintergrund(), karte), menue::taste);
+        main.zeige(new StackPane(Hintergrund.erstelleFuerMenue(), karte), menue::taste);
     }
 
     private void ausgewaehlt(int punkt) {

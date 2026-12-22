@@ -43,7 +43,7 @@ public class ErgebnisScreen {
         karte.setAlignment(Pos.CENTER);
         karte.setStyle(Stil.KARTE);
         karte.setMaxSize(560, 440);
-        main.zeige(new StackPane(Grafik.erstelleHintergrund(), karte), menue::taste);
+        main.zeige(new StackPane(Hintergrund.erstelleFuerMenue(), karte), menue::taste);
     }
 
     private void zeile(GridPane tabelle, int zeile, String was, String rechnung, int punkte) {

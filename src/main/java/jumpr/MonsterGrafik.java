@@ -122,10 +122,23 @@ public class MonsterGrafik {
     public static void zeichneSchlaechter(GraphicsContext g, double x, double y, boolean nachRechts,
             boolean wuetend, boolean mundOffen) {
         beginne(g, x, y, 104, nachRechts);
-        Color hell = Color.web(wuetend ? "#d4483a" : "#a8483c");
-        Color haut = Color.web(wuetend ? "#b02a26" : "#86332c");
-        Color dunkel = Color.web(wuetend ? "#701616" : "#55201d");
+        if (wuetend) {
+            zeichneDaemon(g, Color.web("#d4483a"), Color.web("#b02a26"), Color.web("#701616"), mundOffen);
+        } else {
+            zeichneDaemon(g, Color.web("#a8483c"), Color.web("#86332c"), Color.web("#55201d"), mundOffen);
+        }
+        g.restore();
+    }
 
+    /** Sein Sohn, 68 x 81 Pixel: gleich gebaut, aber kleiner und orange. */
+    public static void zeichneSohn(GraphicsContext g, double x, double y, boolean nachRechts) {
+        beginne(g, x, y, 68, nachRechts);
+        g.scale(0.65, 0.65);
+        zeichneDaemon(g, Color.web("#e08a4a"), Color.web("#b9622d"), Color.web("#7a3a1a"), false);
+        g.restore();
+    }
+
+    private static void zeichneDaemon(GraphicsContext g, Color hell, Color haut, Color dunkel, boolean mundOffen) {
         // Hinterer Arm mit Machete und die Beine mit Hufen
         zeichneMachete(g, 2, 76, -28);
         Grafik.zeichneFlaeche(g, dunkel, 8, 34, 24, 32, 20, 56, 12, 80, -4, 80, -6, 56);
@@ -162,7 +175,6 @@ public class MonsterGrafik {
         Grafik.zeichneFlaeche(g, eisen, 74, 30, 90, 28, 106, 38, 106, 47, 90, 42, 76, 42);
         g.setFill(DUNKEL);
         g.fillRect(96, 70, 16, 6);
-        g.restore();
     }
 
     private static void zeichneSchuerze(GraphicsContext g) {
@@ -236,6 +248,52 @@ public class MonsterGrafik {
         g.setFill(DUNKEL);
         g.fillOval(-3, -54, 4, 4);
         g.restore();
+    }
+
+    /** Der Höllenhund, 58 x 38 Pixel. Die Zeit bewegt Flügel und Beine. */
+    public static void zeichneHoellenhund(GraphicsContext g, double x, double y, boolean nachRechts, double zeit) {
+        beginne(g, x, y, 58, nachRechts);
+        Color fell = Color.web("#33232b");
+        Color dunkel = Color.web("#1d1319");
+        double weite = Math.sin(zeit * 8) * 6;
+        double schlag = Math.sin(zeit * 12) * 12;
+        zeichneFluegel(g, 30, 14, schlag, Color.web("#4a1420"));
+        Grafik.zeichneFlaeche(g, dunkel, 10, 20, 17, 20, 14 - weite, 38, 8 - weite, 38);
+        Grafik.zeichneFlaeche(g, dunkel, 36, 20, 43, 20, 42 - weite, 38, 36 - weite, 38);
+        Grafik.zeichneFlaeche(g, fell, 5, 18, 14, 18, 12 + weite, 38, 6 + weite, 38);
+        Grafik.zeichneFlaeche(g, fell, 32, 20, 41, 20, 40 + weite, 38, 34 + weite, 38);
+        // Brennender Schwanz und brennende Mähne
+        Grafik.zeichneFlaeche(g, Color.web("#ff6a1a"), 8, 14, -4, 8, -14, -4, -2, 0, 3, -6, 10, 10);
+        Grafik.zeichneFlaeche(g, Color.web("#ff6a1a"), 12, 14, 14, 2, 20, 8, 24, -4, 30, 5, 36, -9, 42, 8, 40, 16);
+        Grafik.zeichneFlaeche(g, Color.web("#ffd23d"), 18, 14, 21, 8, 26, 11, 31, 3, 35, 9, 38, 14);
+        Grafik.zeichneFlaeche(g, fell, 4, 13, 20, 11, 40, 10, 45, 18, 40, 27, 24, 24, 8, 26);
+        zeichneFluegel(g, 20, 14, schlag, Color.web("#7a2030"));
+        // Kopf mit Ohren, Auge und Zähnen
+        Grafik.zeichneFlaeche(g, dunkel, 38, 6, 39, -5, 45, 4);
+        Grafik.zeichneFlaeche(g, fell, 36, 6, 48, 3, 54, 9, 65, 12, 65, 17, 54, 20, 43, 21);
+        Grafik.zeichneFlaeche(g, dunkel, 50, 20, 63, 19, 60, 24, 49, 24);
+        Grafik.zeichneFlaeche(g, Color.WHITE, 55, 17, 57, 22, 59, 17);
+        Grafik.zeichneFlaeche(g, Color.WHITE, 60, 17, 62, 21, 63, 17);
+        Grafik.zeichneFlaeche(g, Color.web("#ffd23d"), 47, 8, 53, 10, 48, 12);
+        g.restore();
+    }
+
+    private static void zeichneFluegel(GraphicsContext g, double x, double y, double schlag, Color farbe) {
+        Grafik.zeichneFlaeche(g, farbe, x + 8, y, x + 2, y - 20 - schlag, x - 20, y - 34 - schlag * 1.6,
+                x - 16, y - 18 - schlag, x - 24, y - 12 - schlag, x - 12, y - 6 - schlag / 2, x - 8, y + 2);
+        g.setStroke(Color.web("#1d1319"));
+        g.setLineWidth(1.5);
+        g.strokeLine(x + 4, y - 2, x - 19, y - 33 - schlag * 1.6);
+    }
+
+    /** Der Schleim vom fliegenden Auge, 20 x 20 Pixel. */
+    public static void zeichneSchleim(GraphicsContext g, double x, double y) {
+        g.setFill(Color.web("#b86bff", 0.4));
+        g.fillOval(x - 4, y - 4, 28, 28);
+        g.setFill(Color.web("#8b35d6"));
+        g.fillOval(x, y, 20, 20);
+        g.setFill(Color.web("#e0b8ff"));
+        g.fillOval(x + 4, y + 3, 7, 6);
     }
 
     /** Ein Feuerball, 26 x 20 Pixel. */

@@ -80,6 +80,16 @@ public class Spieler extends Figur {
         }
     }
 
+    /** Stellt die Figur an eine andere Stelle, "unten" sind die Füße. */
+    public void setzeAuf(double neuX, double unten) {
+        x = neuX;
+        y = unten - hoehe;
+        yVorher = y;
+        tempoY = 0;
+        plattform = null;
+        nachRechts = true;
+    }
+
     /** Kommt die Figur von oben auf das Objekt? */
     public boolean springtAuf(Objekt objekt) {
         return y > yVorher && yVorher + hoehe <= objekt.y + objekt.hoehe / 2;

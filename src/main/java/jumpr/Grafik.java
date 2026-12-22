@@ -1,57 +1,17 @@
 package jumpr;
 
-import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.CycleMethod;
-import javafx.scene.paint.LinearGradient;
-import javafx.scene.paint.Stop;
 import javafx.scene.shape.ArcType;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 
-/** Zeichnet alle Figuren und Hintergründe aus einfachen Formen. */
+/** Zeichnet Blöcke, Gegenstände und Anzeigen aus einfachen Formen. */
 public class Grafik {
 
     private static final Color DUNKEL = Color.web("#2b2440");
     private static final Color GOLD = Color.web("#ffc83d");
-
-
-    /** Die Landschaft als Hintergrund für alle Menüs. */
-    public static Canvas erstelleHintergrund() {
-        Canvas canvas = new Canvas(Main.BREITE, Main.HOEHE);
-        GraphicsContext g = canvas.getGraphicsContext2D();
-        zeichneHintergrund(g, 0, false);
-        for (int x = 0; x < Main.BREITE; x += Level.BLOCK) {
-            zeichneBlock(g, x, Main.HOEHE - Level.BLOCK, true, false);
-        }
-        return canvas;
-    }
-
-    /** Himmel, Wolken und Hügel. Hinten bewegt sich alles langsamer als vorne. */
-    public static void zeichneHintergrund(GraphicsContext g, double kameraX, boolean duester) {
-        String oben = duester ? "#1a1030" : "#5aa9e6";
-        String unten = duester ? "#8c2f39" : "#fdeccb";
-        g.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web(oben)), new Stop(1, Color.web(unten))));
-        g.fillRect(0, 0, Main.BREITE, Main.HOEHE);
-
-        // Sonne oder roter Mond
-        g.setFill(Color.web(duester ? "#e2574c" : "#fff6d6"));
-        g.fillOval(760, 60, 80, 80);
-
-        g.setFill(Color.web(duester ? "#3a2348" : "#ffffff", 0.85));
-        for (int i = 0; i < 14; i++) {
-            zeichneWolke(g, 80 + i * 330 - kameraX * 0.15, 60 + (i % 3) * 45);
-        }
-        for (int i = 0; i < 14; i++) {
-            zeichneHuegel(g, -120 + i * 340 - kameraX * 0.3, 210, Color.web(duester ? "#40233f" : "#a9d6b8"));
-        }
-        for (int i = 0; i < 18; i++) {
-            zeichneHuegel(g, -260 + i * 380 - kameraX * 0.5, 140, Color.web(duester ? "#2a1730" : "#74bb8c"));
-        }
-    }
 
     /** Eine Fläche mit geraden Kanten: abwechselnd x und y jeder Ecke. */
     static void zeichneFlaeche(GraphicsContext g, Color farbe, double... ecken) {
@@ -65,33 +25,28 @@ public class Grafik {
         g.fill();
     }
 
-    private static void zeichneWolke(GraphicsContext g, double x, double y) {
-        g.fillOval(x, y + 14, 60, 30);
-        g.fillOval(x + 25, y, 55, 44);
-        g.fillOval(x + 60, y + 12, 60, 32);
-    }
-
-    private static void zeichneHuegel(GraphicsContext g, double x, double hoehe, Color farbe) {
-        g.setFill(farbe);
-        g.fillOval(x, Main.HOEHE - 90 - hoehe, 460, hoehe * 2 + 90);
-    }
-
-    /** Ein Block aus Erde. Ist darüber frei, wächst oben Gras. */
-    public static void zeichneBlock(GraphicsContext g, double x, double y, boolean mitGras, boolean duester) {
+    /** Ein Block aus Erde. Ist darüber frei, wächst oben Gras. In der Arena ist es ein glühendes Gitter. */
+    public static void zeichneBlock(GraphicsContext g, double x, double y, boolean mitGras, Landschaft land) {
         int b = Level.BLOCK;
-        g.setFill(Color.web(duester ? "#4a3a4f" : "#a8683f"));
+        g.setFill(land.erde);
         g.fillRect(x, y, b, b);
-        g.setFill(Color.web(duester ? "#392b3f" : "#8f5433"));
-        g.fillRoundRect(x + 7, y + 22, 12, 7, 5, 5);
-        g.fillRoundRect(x + 26, y + 32, 11, 6, 5, 5);
+        g.setFill(land.erdeDunkel);
+        if (land == Landschaft.ARENA) {
+            for (int i = 0; i < 9; i++) {
+                g.fillRoundRect(x + 4 + i % 3 * 14, y + 13 + i / 3 * 11, 9, 7, 3, 3);
+            }
+        } else {
+            g.fillRoundRect(x + 7, y + 22, 12, 7, 5, 5);
+            g.fillRoundRect(x + 26, y + 32, 11, 6, 5, 5);
+        }
         if (mitGras) {
-            g.setFill(Color.web(duester ? "#7a2f3a" : "#4f9d4a"));
-            g.fillRect(x, y, b, 13);
-            for (int i = 0; i < 3; i++) {
+            g.setFill(land.gras);
+            g.fillRect(x, y, b, land == Landschaft.ARENA ? 10 : 13);
+            for (int i = 0; i < 3 && land != Landschaft.ARENA; i++) {
                 g.fillOval(x + i * 15, y + 7, 15, 12);
             }
-            g.setFill(Color.web(duester ? "#b5483f" : "#83cf62"));
-            g.fillRect(x, y, b, 6);
+            g.setFill(land.grasHell);
+            g.fillRect(x, y, b, land == Landschaft.ARENA ? 3 : 6);
         }
     }
 
@@ -237,6 +192,19 @@ public class Grafik {
         g.fillRoundRect(296, 92, 368, 10, 8, 8);
         g.setFill(Color.web("#e8405a"));
         g.fillRoundRect(296, 92, 368 * anteil, 10, 8, 8);
+    }
+
+    /** Was jemand in einer Szene sagt, mit seinem Namen darüber. */
+    public static void zeichneSprechblase(GraphicsContext g, String name, String text) {
+        zeichneFlaeche(g, Color.WHITE, 540, 190, 580, 190, 610, 225);
+        g.setFill(Color.WHITE);
+        g.fillRoundRect(110, 105, 520, 92, 24, 24);
+        g.setFill(Color.web("#c9304a"));
+        g.setFont(Font.font("SansSerif", FontWeight.BOLD, 15));
+        g.fillText(name, 134, 134);
+        g.setFill(DUNKEL);
+        g.setFont(Font.font("SansSerif", FontWeight.BOLD, 18));
+        g.fillText(text, 134, 166, 474);
     }
 
     /** Ein kurzer Hinweis unten im Bild. */

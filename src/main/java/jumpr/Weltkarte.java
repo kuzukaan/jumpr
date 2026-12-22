@@ -26,7 +26,7 @@ public class Weltkarte {
 
     private final Main main;
     private final Spielstand stand;
-    private final Canvas karte = Grafik.erstelleHintergrund();
+    private final Canvas karte = Hintergrund.erstelleFuerMenue();
     private final Label name = Bausteine.text("", Stil.UEBERSCHRIFT);
     private final Label info = Bausteine.text("", Stil.NORMAL);
     private int auswahl;
@@ -99,7 +99,7 @@ public class Weltkarte {
 
     private void zeichne() {
         GraphicsContext g = karte.getGraphicsContext2D();
-        Grafik.zeichneHintergrund(g, 0, false);
+        Hintergrund.zeichne(g, Landschaft.WIESE, 0, 0);
 
         g.setStroke(Color.web("#fff6d6"));
         g.setLineWidth(8);

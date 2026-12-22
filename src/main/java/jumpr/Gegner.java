@@ -33,6 +33,11 @@ public abstract class Gegner extends Figur {
         return false;
     }
 
+    /** Schießt oder wirft das Monster gerade etwas? Sonst null. */
+    public Geschoss schiesse(Spieler spieler) {
+        return null;
+    }
+
     public void wirdGetroffen(int schaden) {
         leben -= schaden;
         schutzZeit = 0.35;

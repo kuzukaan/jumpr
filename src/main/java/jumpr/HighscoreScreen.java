@@ -44,7 +44,7 @@ public class HighscoreScreen {
         karte.setAlignment(Pos.CENTER);
         karte.setStyle(Stil.KARTE);
         karte.setMaxSize(760, 400);
-        main.zeige(new StackPane(Grafik.erstelleHintergrund(), karte), taste -> {
+        main.zeige(new StackPane(Hintergrund.erstelleFuerMenue(), karte), taste -> {
             if (taste == KeyCode.ESCAPE) {
                 zurueck.run();
             } else {

@@ -23,7 +23,7 @@ public class NeuesSpielScreen {
     private final Main main;
     private final Speicher speicher;
     private final TextField name = new TextField();
-    private final Canvas figuren = new Canvas(270, 110);
+    private final Canvas figuren = new Canvas(376, 110);
     private final Label warnung = Bausteine.text("", Stil.WARNUNG);
     private int figur = 0;
     private int slot = 0;
@@ -52,8 +52,8 @@ public class NeuesSpielScreen {
         VBox linkeSeite = new VBox(12, Bausteine.text(Texte.hole("neu.name"), Stil.UEBERSCHRIFT), name,
                 Bausteine.text(Texte.hole("neu.figur"), Stil.UEBERSCHRIFT), auswahl);
         VBox rechteSeite = erstelleSlots();
-        linkeSeite.setPrefWidth(410);
-        rechteSeite.setPrefWidth(410);
+        linkeSeite.setPrefWidth(490);
+        rechteSeite.setPrefWidth(320);
 
         Button los = Bausteine.knopf("neu.los", this::starte);
         // Der Knopf geht erst, wenn ein Name dasteht
@@ -68,7 +68,7 @@ public class NeuesSpielScreen {
         karte.setStyle(Stil.KARTE);
         karte.setMaxSize(890, 390);
         StackPane.setMargin(karte, new Insets(0, 0, 20, 0));
-        main.zeige(new StackPane(Grafik.erstelleHintergrund(), karte), this::taste);
+        main.zeige(new StackPane(Hintergrund.erstelleFuerMenue(), karte), this::taste);
         name.requestFocus();
     }
 
@@ -115,9 +115,9 @@ public class NeuesSpielScreen {
     private void waehleFigur(int richtung) {
         figur = Math.floorMod(figur + richtung, FigurenGrafik.FIGUREN);
         GraphicsContext g = figuren.getGraphicsContext2D();
-        g.clearRect(0, 0, 270, 110);
+        g.clearRect(0, 0, 376, 110);
         for (int i = 0; i < FigurenGrafik.FIGUREN; i++) {
-            FigurenGrafik.zeichneAuswahl(g, i * 92, 2, i, i == figur);
+            FigurenGrafik.zeichneAuswahl(g, i * 76, 2, i, i == figur);
         }
     }
 

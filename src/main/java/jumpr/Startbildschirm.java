@@ -18,11 +18,11 @@ public class Startbildschirm {
     }
 
     public void zeige() {
-        Canvas hintergrund = Grafik.erstelleHintergrund();
+        Canvas hintergrund = Hintergrund.erstelleFuerMenue();
         int boden = Main.HOEHE - Level.BLOCK;
         GraphicsContext g = hintergrund.getGraphicsContext2D();
         for (int i = 0; i < FigurenGrafik.FIGUREN; i++) {
-            FigurenGrafik.zeichneStehend(g, 80 + i * 85, boden, 1.8, i);
+            FigurenGrafik.zeichneStehend(g, 50 + i * 62, boden, 1.8, i);
         }
         MonsterGrafik.zeichneGolem(g, 730, boden - 64, false, false);
         MonsterGrafik.zeichneZyklop(g, 840, boden - 56, false, 35);

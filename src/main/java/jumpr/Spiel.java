@@ -8,12 +8,12 @@ import javafx.scene.canvas.GraphicsContext;
 /** Die Spielregeln für einen Versuch in einem Level. */
 public class Spiel {
 
-    public enum Status { LAEUFT, GEWONNEN, VERLOREN }
+    public enum Status { LAEUFT, SOHN_BESIEGT, GEWONNEN, VERLOREN }
 
     public static final int ZEITLIMIT = 300;
     private static final int ZEIT_FUER_STERN = 150;
 
-    private final Level level;
+    private Level level;
     private final Spieler spieler;
     private final Ton ton;
     private final List<Extra> extras = new ArrayList<>();
@@ -29,6 +29,19 @@ public class Spiel {
         this.spieler = level.erstelleSpieler(figur);
         this.ton = ton;
         this.alleMuenzen = level.getMuenzen().size();
+        if (level.getZieltor() != null) {
+            // Das Tor ist zu, solange ein Boss lebt
+            level.getZieltor().setOffen(getBoss() == null);
+        }
+    }
+
+    /** Weiter in der Arena. Punkte, Zeit und Größe der Figur bleiben. */
+    public void betreteArena() {
+        level = new Level(Level.ARENA);
+        level.setzeAnStart(spieler);
+        extras.clear();
+        geschosse.clear();
+        status = Status.LAEUFT;
     }
 
     /** Wird ca. 60 Mal pro Sekunde aufgerufen. */
@@ -46,7 +59,7 @@ public class Spiel {
         pruefeHindernisse();
         pruefeAngriff(steuerung);
         pruefeGegner(zeit);
-        pruefeBoss(zeit);
+        pruefeKisten(zeit);
         pruefeGeschosse(zeit);
         // Alle besiegten Gegner verschwinden
         int vorher = level.getGegner().size();
@@ -95,7 +108,7 @@ public class Spiel {
                     ton.spiele("super");
                 } else {
                     spieler.werdeGross(level);
-                    ton.spiele("extra");
+                    ton.spiele("trinken");
                 }
             }
         }
@@ -136,6 +149,11 @@ public class Spiel {
     private void pruefeGegner(double zeit) {
         for (Gegner gegner : level.getGegner()) {
             gegner.bewege(level, spieler, zeit);
+            Geschoss neu = gegner.schiesse(spieler);
+            if (neu != null) {
+                geschosse.add(neu);
+                ton.spiele(gegner instanceof Boss ? "feuer" : "wurf");
+            }
             if (gegner.trifftMitWaffe(spieler)) {
                 verletzeSpieler();
             }
@@ -153,25 +171,24 @@ public class Spiel {
         }
     }
 
-    private void pruefeBoss(double zeit) {
-        Boss boss = getBoss();
-        if (boss == null) {
+    /** Mit halbem Leben vom Schlächter fallen die Kisten herunter, man darf nur eine nehmen. */
+    private void pruefeKisten(double zeit) {
+        if (!sindKistenDa()) {
             return;
         }
-        if (boss.spucktFeuer()) {
-            geschosse.add(boss.erstelleFeuerball());
-            ton.spiele("feuer");
-        }
-        // Mit halbem Leben fallen die Kisten herunter, man darf nur eine nehmen
-        if (boss.istWuetend() && spieler.getWaffe() == Waffe.KEINE) {
-            for (Kiste kiste : level.getKisten()) {
-                kiste.bewege(level, zeit);
-                if (kiste.beruehrt(spieler)) {
-                    spieler.setWaffe(kiste.getWaffe());
-                    ton.spiele("extra");
-                }
+        for (Kiste kiste : level.getKisten()) {
+            kiste.bewege(level, zeit);
+            if (kiste.beruehrt(spieler)) {
+                spieler.setWaffe(kiste.getWaffe());
+                ton.spiele("extra");
             }
         }
+    }
+
+    public boolean sindKistenDa() {
+        Boss boss = getBoss();
+        return boss != null && boss.istWuetend() && !level.getKisten().isEmpty()
+                && spieler.getWaffe() == Waffe.KEINE;
     }
 
     private void pruefeGeschosse(double zeit) {
@@ -187,7 +204,7 @@ public class Spiel {
     }
 
     private boolean trifftEtwas(Geschoss geschoss) {
-        if (geschoss.istVomBoss()) {
+        if (geschoss.istVomGegner()) {
             if (geschoss.beruehrt(spieler)) {
                 verletzeSpieler();
                 return true;
@@ -225,24 +242,33 @@ public class Spiel {
     }
 
     private void pruefeZiel() {
-        boolean bossLebt = getBoss() != null;
-        level.getZieltor().setOffen(!bossLebt);
-        if (!bossLebt && spieler.beruehrt(level.getZieltor()) && status == Status.LAEUFT) {
+        if (getBoss() != null || status != Status.LAEUFT) {
+            return;
+        }
+        Zieltor tor = level.getZieltor();
+        if (tor == null) {
+            // Ohne Tor geht es weiter, sobald der Sohn besiegt ist
+            status = Status.SOHN_BESIEGT;
+            return;
+        }
+        tor.setOffen(true);
+        if (spieler.beruehrt(tor)) {
             status = Status.GEWONNEN;
         }
     }
 
     public void zeichne(GraphicsContext g, double kameraX) {
         level.zeichne(g, kameraX);
-        level.getZieltor().zeichne(g);
+        if (level.getZieltor() != null) {
+            level.getZieltor().zeichne(g);
+        }
         level.getStacheln().forEach(s -> s.zeichne(g));
         level.getTrampoline().forEach(t -> t.zeichne(g));
         level.getMuenzen().forEach(m -> m.zeichne(g));
         level.getPlattformen().forEach(p -> p.zeichne(g));
         extras.forEach(e -> e.zeichne(g));
         level.getGegner().forEach(e -> e.zeichne(g));
-        Boss boss = getBoss();
-        if (boss != null && boss.istWuetend() && spieler.getWaffe() == Waffe.KEINE) {
+        if (sindKistenDa()) {
             level.getKisten().forEach(k -> k.zeichne(g));
         }
         spieler.zeichne(g);
