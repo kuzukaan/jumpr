@@ -28,6 +28,11 @@ public abstract class Gegner extends Figur {
         return aufBoden && !level.istBlock(spalte, zeileUnten() + 1);
     }
 
+    /** Trifft das Monster die Figur, ohne sie zu berühren? Das kann nur, wer eine Waffe hat. */
+    public boolean trifftMitWaffe(Spieler spieler) {
+        return false;
+    }
+
     public void wirdGetroffen(int schaden) {
         leben -= schaden;
         schutzZeit = 0.35;

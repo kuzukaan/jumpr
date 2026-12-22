@@ -16,59 +16,84 @@ public class MonsterGrafik {
         g.scale(nachRechts ? 1 : -1, 1);
     }
 
-    /** Der Golem, 42 x 46 Pixel. Nach dem ersten Treffer hat er Risse. */
+    /** Der Golem, 58 x 64 Pixel. Nach dem ersten Treffer hat er Risse. */
     public static void zeichneGolem(GraphicsContext g, double x, double y, boolean nachRechts, boolean kaputt) {
-        beginne(g, x, y, 42, nachRechts);
-        g.setFill(Color.web("#6f6a72"));
-        g.fillRoundRect(7, 34, 12, 12, 4, 4);
-        g.fillRoundRect(24, 34, 12, 12, 4, 4);
-        g.fillRoundRect(-2, 17, 11, 21, 6, 6);
-        g.fillRoundRect(33, 17, 11, 21, 6, 6);
-        g.setFill(Color.web("#8f8993"));
-        g.fillRoundRect(4, 13, 34, 24, 8, 8);
-        g.setFill(Color.web("#a39ca8"));
-        g.fillRoundRect(10, 0, 25, 17, 6, 6);
-        // Moos auf den Steinen
-        g.setFill(Color.web("#6fae58"));
-        g.fillRoundRect(10, 0, 14, 4, 4, 4);
-        g.fillRoundRect(4, 13, 10, 4, 4, 4);
-        g.setFill(Color.web("#ffb12e"));
-        g.fillRect(19, 7, 5, 4);
-        g.fillRect(28, 7, 5, 4);
+        beginne(g, x, y, 58, nachRechts);
+        Color hell = Color.web("#a779d8");
+        Color mittel = Color.web("#7d4fb3");
+        Color dunkel = Color.web("#553180");
+        // Beine und hinterer Arm
+        Grafik.zeichneFlaeche(g, dunkel, 10, 44, 26, 44, 27, 64, 8, 64);
+        Grafik.zeichneFlaeche(g, dunkel, 32, 44, 48, 44, 51, 64, 32, 64);
+        Grafik.zeichneFlaeche(g, dunkel, 2, 19, 13, 17, 12, 38, 14, 52, 0, 54, -4, 38);
+        // Körper aus einzelnen Steinplatten
+        Grafik.zeichneFlaeche(g, mittel, 7, 18, 20, 13, 42, 13, 54, 19, 49, 48, 11, 48);
+        Grafik.zeichneFlaeche(g, hell, 20, 15, 40, 15, 45, 26, 32, 33, 17, 27);
+        Grafik.zeichneFlaeche(g, dunkel, 14, 36, 30, 38, 28, 46, 14, 46);
+        // Kopf
+        Grafik.zeichneFlaeche(g, mittel, 19, 3, 28, -2, 41, 0, 46, 9, 42, 19, 22, 19);
+        Grafik.zeichneFlaeche(g, hell, 28, -2, 41, 0, 45, 7, 26, 6);
+        Grafik.zeichneFlaeche(g, Color.web("#6ff2ff"), 29, 9, 34, 10, 34, 13, 29, 12);
+        Grafik.zeichneFlaeche(g, Color.web("#6ff2ff"), 38, 10, 43, 9, 42, 12, 38, 13);
+        // Vorderer Arm mit Faust, dazu ein leuchtender Kristall
+        Grafik.zeichneFlaeche(g, mittel, 47, 17, 60, 21, 62, 38, 50, 38);
+        Grafik.zeichneFlaeche(g, hell, 47, 37, 62, 36, 65, 50, 58, 56, 46, 52);
+        Grafik.zeichneFlaeche(g, Color.web("#6ff2ff"), 32, 20, 36, 25, 32, 31, 28, 25);
         if (kaputt) {
             g.setStroke(DUNKEL);
-            g.setLineWidth(1.6);
-            g.strokePolyline(new double[] {18, 23, 19, 26}, new double[] {15, 21, 26, 35}, 4);
+            g.setLineWidth(2);
+            g.strokePolyline(new double[] {22, 29, 22, 33, 28}, new double[] {14, 23, 30, 38, 48}, 5);
+            g.strokePolyline(new double[] {47, 41, 46}, new double[] {20, 28, 38}, 3);
         }
         g.restore();
     }
 
-    /** Der Zyklop, 36 x 50 Pixel. */
-    public static void zeichneZyklop(GraphicsContext g, double x, double y, boolean nachRechts) {
-        beginne(g, x, y, 36, nachRechts);
-        Color haut = Color.web("#5fa3a0");
-        g.setFill(haut.darker());
-        g.fillRoundRect(7, 40, 9, 10, 4, 4);
-        g.fillRoundRect(20, 40, 9, 10, 4, 4);
-        g.setFill(haut);
-        g.fillRoundRect(4, 20, 28, 23, 12, 12);
-        g.fillRoundRect(0, 23, 7, 17, 6, 6);
-        g.fillRoundRect(29, 23, 7, 17, 6, 6);
-        g.fillOval(3, 1, 30, 27);
-        g.setFill(Color.web("#7a4a24"));
-        g.fillRect(5, 36, 26, 7);
-        g.setFill(Color.web("#f3e6c4"));
-        g.fillPolygon(new double[] {14, 18, 22}, new double[] {4, -6, 4}, 3);
-        g.setFill(Color.WHITE);
-        g.fillOval(12, 7, 16, 13);
-        g.setFill(Color.web("#b3262e"));
-        g.fillOval(19, 9, 8, 9);
+    /** Der Zyklop, 38 x 56 Pixel. Der Winkel bewegt sein Schwert: 0 ist oben, 90 ist vorne. */
+    public static void zeichneZyklop(GraphicsContext g, double x, double y, boolean nachRechts, double winkel) {
+        beginne(g, x, y, 38, nachRechts);
+        Color hell = Color.web("#a9adb3");
+        Color mittel = Color.web("#868b93");
+        Color dunkel = Color.web("#61666f");
+        // Beine und hinterer Arm
+        Grafik.zeichneFlaeche(g, dunkel, 8, 40, 18, 40, 17, 56, 6, 56);
+        Grafik.zeichneFlaeche(g, mittel, 20, 40, 30, 40, 33, 56, 21, 56);
+        Grafik.zeichneFlaeche(g, dunkel, 3, 21, 10, 20, 8, 40, 0, 41, -2, 31);
+        // Körper mit Muskeln und Lendenschurz
+        Grafik.zeichneFlaeche(g, mittel, 5, 20, 13, 17, 27, 17, 35, 21, 31, 42, 8, 42);
+        g.setStroke(dunkel);
+        g.setLineWidth(1.3);
+        g.strokeArc(9, 19, 11, 9, 180, 180, ArcType.OPEN);
+        g.strokeArc(20, 19, 11, 9, 180, 180, ArcType.OPEN);
+        g.strokeLine(20, 29, 20, 37);
+        Grafik.zeichneFlaeche(g, Color.web("#5a3a24"), 7, 37, 32, 37, 34, 48, 26, 45, 20, 50, 14, 45, 6, 48);
+        // Kopf mit Horn und einem Auge
+        Grafik.zeichneFlaeche(g, Color.web("#efe3c4"), 16, 2, 22, -9, 25, 2);
+        g.setFill(hell);
+        g.fillRoundRect(8, -1, 25, 22, 15, 15);
+        g.setFill(mittel);
+        g.fillRoundRect(14, 13, 19, 8, 8, 8);
+        g.setFill(Color.web("#fff6df"));
+        g.fillOval(17, 3, 14, 10);
+        g.setFill(Color.web("#c22a2a"));
+        g.fillOval(23, 4, 7, 8);
         g.setFill(DUNKEL);
-        g.fillOval(22, 11, 4, 5);
-        g.setStroke(DUNKEL);
-        g.setLineWidth(2);
-        g.strokeLine(11, 6, 28, 8);
-        g.strokeLine(15, 24, 26, 24);
+        g.fillOval(26, 6, 3, 4);
+        g.setStroke(dunkel);
+        g.setLineWidth(2.4);
+        g.strokeLine(15, 2.5, 31, 4);
+        Grafik.zeichneFlaeche(g, Color.WHITE, 22, 17, 24, 13, 26, 17);
+
+        // Schwert, Arm und Hand
+        g.save();
+        g.translate(37, 32);
+        g.rotate(winkel);
+        Grafik.zeichneFlaeche(g, Color.web("#d5dce6"), -3, -5, -3, -40, 0, -47, 3, -40, 3, -5);
+        Grafik.zeichneFlaeche(g, Color.web("#929cab"), 0, -5, 0, -47, 3, -40, 3, -5);
+        g.setFill(Color.web("#7a5a2c"));
+        g.fillRect(-7, -6, 14, 3);
+        g.fillRect(-1.5, -4, 3, 11);
+        g.restore();
+        Grafik.zeichneFlaeche(g, hell, 28, 20, 36, 22, 41, 31, 36, 37, 29, 31);
         g.restore();
     }
 
@@ -93,65 +118,123 @@ public class MonsterGrafik {
         g.restore();
     }
 
-    /** Der Endboss, 84 x 100 Pixel. */
-    public static void zeichneDaemon(GraphicsContext g, double x, double y, boolean nachRechts,
+    /** Der Endboss, 104 x 124 Pixel: ein massiger Dämon mit Schürze, Narben und Eisen. */
+    public static void zeichneSchlaechter(GraphicsContext g, double x, double y, boolean nachRechts,
             boolean wuetend, boolean mundOffen) {
-        beginne(g, x, y, 84, nachRechts);
-        Color haut = Color.web(wuetend ? "#d3202c" : "#96202f");
-        Color horn = Color.web("#efe0bd");
+        beginne(g, x, y, 104, nachRechts);
+        Color hell = Color.web(wuetend ? "#d4483a" : "#a8483c");
+        Color haut = Color.web(wuetend ? "#b02a26" : "#86332c");
+        Color dunkel = Color.web(wuetend ? "#701616" : "#55201d");
 
-        g.setFill(Color.web("#3a1424"));
-        g.fillPolygon(new double[] {24, -24, -12, -20, 20}, new double[] {36, 12, 42, 66, 64}, 5);
-        g.fillPolygon(new double[] {60, 108, 96, 104, 64}, new double[] {36, 12, 42, 66, 64}, 5);
-        zeichneMachete(g, 6, 62, -38);
+        // Hinterer Arm mit Machete und die Beine mit Hufen
+        zeichneMachete(g, 2, 76, -28);
+        Grafik.zeichneFlaeche(g, dunkel, 8, 34, 24, 32, 20, 56, 12, 80, -4, 80, -6, 56);
+        Grafik.zeichneFlaeche(g, dunkel, 22, 92, 46, 92, 44, 116, 24, 116);
+        Grafik.zeichneFlaeche(g, haut, 56, 92, 82, 92, 82, 116, 60, 116);
+        Grafik.zeichneFlaeche(g, DUNKEL, 22, 114, 45, 114, 48, 124, 19, 124);
+        Grafik.zeichneFlaeche(g, DUNKEL, 59, 114, 83, 114, 88, 124, 57, 124);
 
-        // Beine, Körper und Arme
-        g.setFill(haut.darker());
-        g.fillRoundRect(18, 74, 19, 26, 8, 8);
-        g.fillRoundRect(47, 74, 19, 26, 8, 8);
+        // Massiger Körper mit dickem Bauch
         g.setFill(haut);
-        g.fillRoundRect(14, 34, 56, 48, 22, 22);
-        g.fillRoundRect(0, 36, 17, 32, 14, 14);
-        g.fillRoundRect(67, 36, 17, 32, 14, 14);
-        g.setStroke(haut.darker());
-        g.setLineWidth(2);
-        g.strokeArc(22, 36, 20, 17, 180, 180, ArcType.OPEN);
-        g.strokeArc(43, 36, 20, 17, 180, 180, ArcType.OPEN);
-        g.setFill(Color.web("#2a1a1f"));
-        g.fillRect(16, 70, 52, 12);
-        g.setFill(Color.web("#ffc83d"));
-        g.fillOval(36, 70, 12, 12);
+        g.fillRoundRect(10, 24, 84, 50, 44, 44);
+        g.fillOval(12, 42, 82, 64);
+        g.setFill(hell);
+        g.fillOval(26, 34, 30, 19);
+        g.fillOval(56, 34, 30, 19);
+        g.fillOval(32, 52, 52, 36);
 
-        // Kopf mit Hörnern
-        g.setFill(horn);
-        g.fillPolygon(new double[] {24, 8, 14, 33}, new double[] {14, -12, 18, 22}, 4);
-        g.fillPolygon(new double[] {62, 78, 72, 53}, new double[] {14, -12, 18, 22}, 4);
-        g.setFill(haut);
-        g.fillRoundRect(22, 6, 42, 36, 18, 18);
-        g.setFill(Color.web("#ffe14d"));
-        g.fillPolygon(new double[] {33, 43, 41}, new double[] {17, 21, 25}, 3);
-        g.fillPolygon(new double[] {60, 50, 52}, new double[] {17, 21, 25}, 3);
-        g.setFill(mundOffen ? Color.web("#ff8a1f") : Color.web("#2a1a1f"));
-        g.fillRoundRect(37, 29, 20, mundOffen ? 11 : 5, 5, 5);
-        g.setFill(horn);
-        g.fillPolygon(new double[] {39, 41, 43}, new double[] {29, 34, 29}, 3);
-        g.fillPolygon(new double[] {51, 53, 55}, new double[] {29, 34, 29}, 3);
+        zeichneSchuerze(g);
+        zeichneNaht(g, 34, 40, 50, 56);
+        zeichneNaht(g, 74, 52, 84, 70);
 
-        zeichneMachete(g, 77, 62, 38);
+        zeichneSchlaechterKopf(g, hell, haut, dunkel, mundOffen);
+
+        // Eisenplatte mit Stacheln auf der Schulter, vorderer Arm und zweite Machete
+        zeichneMachete(g, 105, 78, 24);
+        Grafik.zeichneFlaeche(g, haut, 82, 34, 100, 36, 110, 56, 112, 80, 96, 82, 90, 60);
+        g.setFill(hell);
+        g.fillOval(86, 38, 18, 24);
+        Color eisen = Color.web("#6f747d");
+        for (int i = 0; i < 3; i++) {
+            Grafik.zeichneFlaeche(g, Color.web("#c3c8d0"), 78 + i * 9, 32 + i * 3, 86 + i * 10, 14 + i * 6,
+                    87 + i * 9, 35 + i * 3);
+        }
+        Grafik.zeichneFlaeche(g, eisen, 74, 30, 90, 28, 106, 38, 106, 47, 90, 42, 76, 42);
+        g.setFill(DUNKEL);
+        g.fillRect(96, 70, 16, 6);
         g.restore();
     }
 
-    /** Der Nullpunkt ist der Griff, Winkel 0 zeigt nach oben. */
+    private static void zeichneSchuerze(GraphicsContext g) {
+        // Leder mit Gürtel, Kette und Flecken
+        Grafik.zeichneFlaeche(g, Color.web("#4b3324"), 28, 70, 84, 70, 82, 106, 70, 112, 62, 106, 52, 114, 40, 107, 28, 110);
+        g.setFill(Color.web("#6e1a18"));
+        g.fillOval(38, 80, 14, 17);
+        g.fillOval(58, 88, 17, 11);
+        g.fillOval(50, 99, 7, 10);
+        g.setFill(Color.web("#241a17"));
+        g.fillRect(17, 68, 73, 8);
+        g.setFill(Color.web("#aab0ba"));
+        g.fillOval(46, 65, 14, 14);
+        g.setFill(DUNKEL);
+        g.fillOval(50, 69, 6, 6);
+        g.setStroke(Color.web("#aab0ba"));
+        g.setLineWidth(1.6);
+        for (int i = 0; i < 6; i++) {
+            g.strokeOval(61 + i * 4.5, 73 + Math.sin(i * 0.6) * 5, 5, 4);
+        }
+    }
+
+    /** Eine zugenähte Narbe von einem Punkt zum anderen. */
+    private static void zeichneNaht(GraphicsContext g, double vonX, double vonY, double bisX, double bisY) {
+        g.setStroke(Color.web("#3a1212"));
+        g.setLineWidth(1.6);
+        g.strokeLine(vonX, vonY, bisX, bisY);
+        for (double teil = 0.1; teil < 1; teil += 0.2) {
+            double x = vonX + (bisX - vonX) * teil;
+            double y = vonY + (bisY - vonY) * teil;
+            g.strokeLine(x - 3, y + 2, x + 3, y - 2);
+        }
+    }
+
+    private static void zeichneSchlaechterKopf(GraphicsContext g, Color hell, Color haut, Color dunkel,
+            boolean mundOffen) {
+        Color horn = Color.web("#d9c8a0");
+        Grafik.zeichneFlaeche(g, horn, 38, 12, 27, 7, 22, -10, 33, -2, 45, 5);
+        Grafik.zeichneFlaeche(g, horn, 72, 12, 83, 7, 88, -10, 77, -2, 65, 5);
+        // Der Kopf sitzt ohne Hals auf den Schultern
+        g.setFill(haut);
+        g.fillRoundRect(35, 2, 41, 40, 26, 26);
+        g.setFill(hell);
+        g.fillRoundRect(40, 3, 32, 15, 14, 14);
+        Grafik.zeichneFlaeche(g, dunkel, 40, 15, 55, 20, 58, 20, 73, 15, 71, 23, 59, 25, 54, 25, 42, 23);
+        Grafik.zeichneFlaeche(g, Color.web("#ffd23d"), 44, 19, 53, 22, 51, 24, 45, 23);
+        Grafik.zeichneFlaeche(g, Color.web("#ffd23d"), 69, 19, 60, 22, 62, 24, 68, 23);
+        Grafik.zeichneFlaeche(g, dunkel, 54, 24, 59, 24, 61, 29, 52, 29);
+        // Breites Maul mit Hauern
+        g.setFill(mundOffen ? Color.web("#ff8a1f") : Color.web("#240d0d"));
+        g.fillRoundRect(42, 31, 29, mundOffen ? 13 : 7, 7, 7);
+        Grafik.zeichneFlaeche(g, horn, 43, 37, 46, 26, 49, 37);
+        Grafik.zeichneFlaeche(g, horn, 64, 37, 67, 26, 70, 37);
+        for (int i = 0; i < 3; i++) {
+            Grafik.zeichneFlaeche(g, Color.WHITE, 51 + i * 4, 31, 53 + i * 4, 35, 55 + i * 4, 31);
+        }
+        zeichneNaht(g, 62, 5, 69, 14);
+    }
+
+    /** Eine breite Machete. Der Nullpunkt ist der Griff, Winkel 0 zeigt nach oben. */
     private static void zeichneMachete(GraphicsContext g, double x, double y, double winkel) {
         g.save();
         g.translate(x, y);
         g.rotate(winkel);
-        g.setFill(Color.web("#4a2d1d"));
-        g.fillRoundRect(-3, -4, 6, 16, 3, 3);
-        g.setFill(Color.web("#c9d1dc"));
-        g.fillPolygon(new double[] {-4, -5, 2, 9, 5}, new double[] {-4, -46, -54, -42, -4}, 5);
-        g.setFill(Color.web("#8c95a3"));
-        g.fillPolygon(new double[] {-4, -5, -2, -1}, new double[] {-4, -46, -48, -4}, 4);
+        g.setFill(Color.web("#3c2619"));
+        g.fillRoundRect(-3.5, -6, 7, 20, 3, 3);
+        Grafik.zeichneFlaeche(g, Color.web("#8f97a3"), -5, -6, -7, -54, 0, -64, 14, -54, 12, -40, 14, -28, 7, -6);
+        Grafik.zeichneFlaeche(g, Color.web("#d3dae4"), 7, -6, 4, -58, 14, -54, 12, -40, 14, -28);
+        g.setFill(Color.web("#7c1a18"));
+        g.fillOval(5, -52, 7, 13);
+        g.setFill(DUNKEL);
+        g.fillOval(-3, -54, 4, 4);
         g.restore();
     }
 

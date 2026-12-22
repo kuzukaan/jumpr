@@ -24,8 +24,8 @@ public class Startbildschirm {
         for (int i = 0; i < FigurenGrafik.FIGUREN; i++) {
             FigurenGrafik.zeichneStehend(g, 80 + i * 85, boden, 1.8, i);
         }
-        MonsterGrafik.zeichneGolem(g, 730, boden - 46, false, false);
-        MonsterGrafik.zeichneZyklop(g, 830, boden - 50, false);
+        MonsterGrafik.zeichneGolem(g, 730, boden - 64, false, false);
+        MonsterGrafik.zeichneZyklop(g, 840, boden - 56, false, 35);
         MonsterGrafik.zeichneFlugauge(g, 850, 300, false, 0);
 
         Menue menue = new Menue(this::ausgewaehlt,

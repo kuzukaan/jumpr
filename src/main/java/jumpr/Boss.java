@@ -2,10 +2,10 @@ package jumpr;
 
 import javafx.scene.canvas.GraphicsContext;
 
-/** Der Dämon mit zwei Macheten: verfolgt die Figur, springt und spuckt Feuer. */
+/** Der Schlächter, ein Dämon mit zwei Macheten: verfolgt die Figur, springt und spuckt Feuer. */
 public class Boss extends Gegner {
 
-    public static final int MAX_LEBEN = 16;
+    public static final int MAX_LEBEN = 20;
     private static final double SICHTWEITE = 520;
 
     private boolean nachRechts = false;
@@ -14,7 +14,7 @@ public class Boss extends Gegner {
     private boolean spucktFeuer = false;
 
     public Boss(double x, double unten) {
-        super(x, unten - 100, 84, 100, 0, MAX_LEBEN);
+        super(x, unten - 124, 104, 124, 0, MAX_LEBEN);
     }
 
     @Override
@@ -58,8 +58,7 @@ public class Boss extends Gegner {
     }
 
     public Geschoss erstelleFeuerball() {
-        double startX = nachRechts ? x + breite : x - 26;
-        return new Geschoss(startX, y + hoehe - 48, nachRechts, true);
+        return new Geschoss(nachRechts ? x + breite : x, y + hoehe - 48, nachRechts, Geschoss.Art.FEUERBALL);
     }
 
     @Override
@@ -75,7 +74,7 @@ public class Boss extends Gegner {
     @Override
     public void zeichne(GraphicsContext g) {
         if (istSichtbar()) {
-            MonsterGrafik.zeichneDaemon(g, x, y, nachRechts, istWuetend(), zeitBisFeuer < 0.4);
+            MonsterGrafik.zeichneSchlaechter(g, x, y, nachRechts, istWuetend(), zeitBisFeuer < 0.4);
         }
     }
 }

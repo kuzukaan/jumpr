@@ -120,9 +120,9 @@ public class Spiel {
         if (!spieler.greiftAn(steuerung)) {
             return;
         }
-        if (spieler.getWaffe() == Waffe.BAZOOKA) {
-            geschosse.add(spieler.erstelleRakete());
-            ton.spiele("rakete");
+        if (spieler.istSuper() || spieler.getWaffe() == Waffe.BAZOOKA) {
+            geschosse.add(spieler.erstelleGeschoss());
+            ton.spiele(spieler.istSuper() ? "welle" : "rakete");
         } else {
             ton.spiele("schwert");
             for (Gegner gegner : level.getGegner()) {
@@ -136,6 +136,9 @@ public class Spiel {
     private void pruefeGegner(double zeit) {
         for (Gegner gegner : level.getGegner()) {
             gegner.bewege(level, spieler, zeit);
+            if (gegner.trifftMitWaffe(spieler)) {
+                verletzeSpieler();
+            }
             if (!gegner.istAktiv() || !gegner.beruehrt(spieler)) {
                 continue;
             }
@@ -192,8 +195,8 @@ public class Spiel {
             return false;
         }
         for (Gegner gegner : level.getGegner()) {
-            if (geschoss.beruehrt(gegner)) {
-                triff(gegner, Waffe.BAZOOKA.schaden);
+            if (gegner.istAktiv() && geschoss.beruehrt(gegner)) {
+                triff(gegner, geschoss.getSchaden());
                 return true;
             }
         }

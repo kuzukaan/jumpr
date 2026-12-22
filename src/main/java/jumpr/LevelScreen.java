@@ -142,7 +142,7 @@ public class LevelScreen {
         if (boss != null && boss.sieht(spiel.getSpieler())) {
             Grafik.zeichneBossLeben(g, Texte.hole("boss.name"), (double) boss.getLeben() / Boss.MAX_LEBEN);
         }
-        if (spiel.getSpieler().getWaffe() != Waffe.KEINE) {
+        if (spiel.getSpieler().istBewaffnet()) {
             Grafik.zeichneHinweis(g, Texte.hole("waffe.hinweis"));
         } else if (boss != null && boss.istWuetend()) {
             Grafik.zeichneHinweis(g, Texte.hole("waffe.waehlen"));

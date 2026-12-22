@@ -53,6 +53,18 @@ public class Grafik {
         }
     }
 
+    /** Eine Fläche mit geraden Kanten: abwechselnd x und y jeder Ecke. */
+    static void zeichneFlaeche(GraphicsContext g, Color farbe, double... ecken) {
+        g.setFill(farbe);
+        g.beginPath();
+        g.moveTo(ecken[0], ecken[1]);
+        for (int i = 2; i < ecken.length; i += 2) {
+            g.lineTo(ecken[i], ecken[i + 1]);
+        }
+        g.closePath();
+        g.fill();
+    }
+
     private static void zeichneWolke(GraphicsContext g, double x, double y) {
         g.fillOval(x, y + 14, 60, 30);
         g.fillOval(x + 25, y, 55, 44);

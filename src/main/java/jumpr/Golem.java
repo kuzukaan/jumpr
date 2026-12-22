@@ -2,11 +2,11 @@ package jumpr;
 
 import javafx.scene.canvas.GraphicsContext;
 
-/** Ein Monster aus Stein: langsam, braucht aber zwei Treffer. */
+/** Ein großes Monster aus lila Stein: langsam, braucht aber zwei Treffer. */
 public class Golem extends Gegner {
 
     public Golem(double x, double unten) {
-        super(x, unten - 46, 42, 46, 50, 2);
+        super(x, unten - 64, 58, 64, 50, 2);
     }
 
     @Override

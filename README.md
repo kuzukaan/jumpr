@@ -13,7 +13,7 @@ Team TrojanHorses: Emanuel, Shervin, Daud und Kaan
 - Golems, Zyklopen und fliegende Augen
 - Energydrink macht groß, der Stern gibt 6 Sekunden Superkraft
 - Stacheln, Trampoline, Ziegel, bewegte und morsche Plattformen
-- Endkampf gegen einen Dämon, mit Bazooka oder Schwertern aus der Kiste
+- Endkampf gegen den Schlächter, mit Bazooka oder Schwertern aus der Kiste
 - Drei Spielfiguren, drei Spielstände und Highscores
 - Sterne und Bestzeit für jedes Level
 - Pausemenü, Musik, Soundeffekte und Vollbild
@@ -49,13 +49,14 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 
 - **Bonusblock:** Wer klein ist, bekommt einen Energydrink und wird groß. Wer groß ist, bekommt einen Stern.
 - **Groß:** hält einen Treffer aus und zerstört Ziegel mit dem Kopf.
-- **Stern:** 6 Sekunden unverwundbar, Gegner nehmen bei Berührung Schaden.
-- **Endboss:** hat 16 Leben. Bei der Hälfte fallen zwei Kisten herunter, man darf eine nehmen.
+- **Stern:** 6 Sekunden unverwundbar. Mit E schießt man blaue Energiewellen, Gegner nehmen auch bei Berührung Schaden.
+- **Endboss:** hat 20 Leben. Bei der Hälfte fallen zwei Kisten herunter, man darf eine nehmen.
 
 | Angriff | Schaden |
 |---|---|
 | Draufspringen | 1 |
 | Schwerter | 2 |
+| Energiewelle (mit Stern) | 2 |
 | Bazooka | besiegt den Boss sofort |
 
 ## Steuerung
@@ -65,7 +66,7 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 | Laufen | ← → oder A D |
 | Springen | Leertaste oder W |
 | Rennen | Shift |
-| Angreifen (mit Waffe) | E |
+| Angreifen (mit Waffe oder Superkraft) | E |
 | Pause | Esc |
 | Menü | ↑ ↓ und Enter, oder Maus |
 
@@ -98,7 +99,7 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 | `Gegner` | Oberklasse für `Golem`, `Zyklop`, `Flugauge` und `Boss` |
 | `Extra`, `Kiste` | Energydrink oder Stern, Kiste mit Waffe |
 | `Waffe` | Die Waffen und ihr Schaden |
-| `Geschoss` | Feuerball oder Rakete |
+| `Geschoss` | Feuerball, Rakete oder Energiewelle |
 | `Plattform`, `Fallplattform` | Bewegte und morsche Plattform |
 | `Muenze`, `Stacheln`, `Trampolin`, `Zieltor` | Objekte, die sich nicht bewegen |
 
@@ -129,7 +130,7 @@ Jedes Level braucht genau ein `S` und ein `Z`.
 | `Z` | Zieltor |
 | `o` | Münze |
 | `G` | Golem (2 Treffer) |
-| `K` | Zyklop |
+| `K` | Zyklop mit Schwert |
 | `A` | Fliegendes Auge |
 | `X` | Boss |
 | `1` `2` | Kiste mit Bazooka, Kiste mit Schwertern |

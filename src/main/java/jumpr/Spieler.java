@@ -129,11 +129,16 @@ public class Spieler extends Figur {
 
     /** Gibt true zurück, wenn gerade ein neuer Angriff beginnt. */
     public boolean greiftAn(Steuerung steuerung) {
-        if (waffe == Waffe.KEINE || !steuerung.angreifen() || angriffZeit > 0) {
+        if (!istBewaffnet() || !steuerung.angreifen() || angriffZeit > 0) {
             return false;
         }
         angriffZeit = ANGRIFF_PAUSE;
         return true;
+    }
+
+    /** Mit Superkraft braucht die Figur keine Waffe, sie schießt Energiewellen. */
+    public boolean istBewaffnet() {
+        return istSuper() || waffe != Waffe.KEINE;
     }
 
     /** Sind die Schwerter nah genug am Gegner und zeigen sie zu ihm? */
@@ -143,8 +148,9 @@ public class Spieler extends Figur {
                 && y < gegner.y + gegner.hoehe && y + hoehe > gegner.y;
     }
 
-    public Geschoss erstelleRakete() {
-        return new Geschoss(nachRechts ? x + breite : x - 26, y + hoehe * 0.3, nachRechts, false);
+    public Geschoss erstelleGeschoss() {
+        Geschoss.Art art = istSuper() ? Geschoss.Art.ENERGIEWELLE : Geschoss.Art.RAKETE;
+        return new Geschoss(nachRechts ? x + breite : x, y + hoehe * 0.35, nachRechts, art);
     }
 
     public boolean istGross() {

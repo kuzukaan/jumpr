@@ -3,20 +3,25 @@ package jumpr;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.ArcType;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
 
 /** Zeichnet die drei Spielfiguren und ihre Waffen. Alle schauen nach rechts, für links wird gespiegelt. */
 public class FigurenGrafik {
 
-    /** 0 = Kurde, 1 = Aramäer, 2 = Araber. */
+    /** 0 = Kurde, 1 = Armenier, 2 = Araber. */
     public static final int FIGUREN = 3;
 
-    private static final Color HAUT = Color.web("#e0ac7e");
-    private static final Color DUNKEL = Color.web("#2b2440");
+    private static final Color HAUT = Color.web("#d9a272");
+    private static final Color HAUT_SCHATTEN = Color.web("#b57d52");
+    private static final Color DUNKEL = Color.web("#241c22");
     private static final Color GOLD = Color.web("#ffd83d");
+    private static final Color BORTE = Color.web("#d8a93a");
     private static final Color STAHL = Color.web("#d5dce6");
-    private static final Color[] HAARE = {Color.web("#231a16"), Color.web("#7a4a24"), Color.web("#231a16")};
-    private static final Color[] KLEIDUNG = {Color.web("#69704a"), Color.web("#f4efe2"), Color.web("#fbfbfb")};
-    private static final Color[] HOSE = {Color.web("#5c6340"), Color.web("#3b4a78"), Color.web("#fbfbfb")};
+    private static final Color SCHATTEN = Color.web("#1a1026", 0.2);
+    private static final Color[] HAARE = {Color.web("#231a16"), Color.web("#6b4023"), Color.web("#1d1614")};
+    private static final Color[] AERMEL = {Color.web("#666d48"), Color.web("#3f7f9e"), Color.web("#f1f2f5")};
+    private static final Color[] HOSE = {Color.web("#565d3c"), Color.web("#5f8796"), Color.web("#fafafa")};
 
     /** Eine Figur, die nur dasteht, zum Beispiel im Menü. */
     public static void zeichneStehend(GraphicsContext g, double mitte, double unten, double groesse, int figur) {
@@ -27,7 +32,7 @@ public class FigurenGrafik {
     public static void zeichneAuswahl(GraphicsContext g, double x, double y, int figur, boolean gewaehlt) {
         g.setFill(gewaehlt ? Color.web("#ffe9a3") : Color.web("#e6e3ee"));
         g.fillRoundRect(x, y, 84, 106, 14, 14);
-        zeichneStehend(g, x + 42, y + 100, 1.75, figur);
+        zeichneStehend(g, x + 42, y + 101, 1.6, figur);
     }
 
     /**
@@ -44,11 +49,13 @@ public class FigurenGrafik {
             zeichneAura(g, superZeit);
         }
         zeichneBeine(g, figur, schritt);
-        zeichneArm(g, figur, -9, -schritt, istSuper);
+        zeichneArm(g, figur, -7, -schritt, istSuper, istSuper && greiftAn);
         zeichneOberkoerper(g, figur, istSuper);
-        zeichneArm(g, figur, 8, schritt, istSuper);
         zeichneKopf(g, figur, istSuper);
-        zeichneWaffe(g, waffe, greiftAn);
+        zeichneArm(g, figur, 6, schritt, istSuper, istSuper && greiftAn);
+        if (!istSuper) {
+            zeichneWaffe(g, waffe, greiftAn);
+        }
         g.restore();
     }
 
@@ -68,63 +75,143 @@ public class FigurenGrafik {
     }
 
     private static void zeichneBeine(GraphicsContext g, int figur, double schritt) {
-        double weite = schritt * 5;
-        g.setFill(HOSE[figur]);
-        if (figur == 2) {
-            // Das lange Gewand verdeckt die Beine
-            g.fillPolygon(new double[] {-9, 9, 12, -12}, new double[] {-22, -22, -3, -3}, 4);
-        } else {
-            g.fillRoundRect(-11 + weite, -17, 11, 15, 8, 8);
-            g.fillRoundRect(0 - weite, -17, 11, 15, 8, 8);
-            g.fillRoundRect(-11, -20, 22, 11, 9, 9);
+        zeichneBein(g, figur, -3 - schritt * 5, HOSE[figur].darker());
+        zeichneBein(g, figur, 3 + schritt * 5, HOSE[figur]);
+        if (figur == 0) {
+            // Die weite Hose ist oben breit und unten eng
+            Grafik.zeichneFlaeche(g, HOSE[0], -7, -21, 7, -21, 9, -10, 3, -8, 0, -11, -3, -8, -9, -10);
+        } else if (figur == 2) {
+            // Das lange Gewand verdeckt die Beine fast ganz
+            double weite = Math.abs(schritt) * 3;
+            Grafik.zeichneFlaeche(g, HOSE[2], -7, -22, 7, -22, 8 + weite, -2.5, -8 - weite, -2.5);
+            Grafik.zeichneFlaeche(g, SCHATTEN, -7, -22, -3, -22, -4, -2.5, -8 - weite, -2.5);
         }
-        g.setFill(Color.web("#4a2d1d"));
-        g.fillRoundRect(-9 + weite, -4, 11, 4, 4, 4);
-        g.fillRoundRect(1 - weite, -4, 11, 4, 4, 4);
     }
 
-    private static void zeichneArm(GraphicsContext g, int figur, double x, double schritt, boolean istSuper) {
-        double hand = x + schritt * 4;
-        g.setStroke(istSuper ? HAUT : KLEIDUNG[figur].darker());
-        g.setLineWidth(istSuper ? 9 : 6);
-        g.strokeLine(istSuper ? x * 1.4 : x, -27, istSuper ? hand * 1.5 : hand, -18);
+    private static void zeichneBein(GraphicsContext g, int figur, double fuss, Color farbe) {
+        double breit = figur == 0 ? 3.6 : 2.8;
+        double oben = fuss * 0.4;
+        Grafik.zeichneFlaeche(g, farbe, oben - 4, -20, oben + 4, -20, fuss + breit, -3, fuss - breit, -3);
+        // Schuh mit Spitze nach vorne
+        Grafik.zeichneFlaeche(g, Color.web(figur == 1 ? "#1d1a1c" : "#4a2d1d"),
+                fuss - 3, -4, fuss + 2, -4, fuss + 6.5, -1, fuss + 6.5, 0, fuss - 3, 0);
+    }
+
+    /** Ein Arm mit Ellbogen. Bei der Energiewelle zeigen beide Arme nach vorne. */
+    private static void zeichneArm(GraphicsContext g, int figur, double schulter, double schritt,
+            boolean istSuper, boolean nachVorne) {
+        double x = istSuper ? schulter * 1.5 : schulter;
+        double[] armX = {x, x + (schulter < 0 ? -2 : 1.5) + schritt * 2, x + 1.5 + schritt * 5};
+        double[] armY = {-32, -25, -19};
+        if (nachVorne) {
+            armX = new double[] {x, x / 2 + 9, 19};
+            armY = new double[] {-32, -29, -29};
+        }
+        g.setLineCap(StrokeLineCap.ROUND);
+        g.setLineJoin(StrokeLineJoin.ROUND);
+        // Zuerst eine dunkle Kante, darüber der Ärmel oder die Muskeln
+        Color farbe = istSuper ? HAUT : AERMEL[figur];
+        g.setStroke(farbe.darker());
+        g.setLineWidth(istSuper ? 8 : 5.6);
+        g.strokePolyline(armX, armY, 3);
+        g.setStroke(farbe);
+        g.setLineWidth(istSuper ? 6.4 : 4.4);
+        g.strokePolyline(armX, armY, 3);
+        g.setLineCap(StrokeLineCap.BUTT);
+        if (figur == 1 && !istSuper) {
+            g.setFill(BORTE);
+            g.fillOval(armX[2] - 2.6, armY[2] - 2.6, 5, 4);
+        }
         g.setFill(HAUT);
-        g.fillOval((istSuper ? hand * 1.5 : hand) - 3, -18, 6, 6);
+        g.fillOval(armX[2] - 2.3, armY[2] - 1, 4.8, 5);
+        if (nachVorne) {
+            g.setFill(Color.web("#7fd4ff", 0.7));
+            g.fillOval(15, -36, 14, 14);
+            g.setFill(Color.WHITE);
+            g.fillOval(19, -32, 6, 6);
+        }
     }
 
     private static void zeichneOberkoerper(GraphicsContext g, int figur, boolean istSuper) {
-        double breit = istSuper ? 13 : 9;
-        g.setFill(KLEIDUNG[figur]);
-        g.fillPolygon(new double[] {-breit, breit, 9, -9}, new double[] {-31, -31, -16, -16}, 4);
+        double breit = istSuper ? 11.5 : 8;
+        g.setFill(HAUT_SCHATTEN);
+        g.fillRect(-2.5, -37, 6, 5);
         if (figur == 0) {
-            // Westenkanten und der gemusterte Gürtel
-            g.setStroke(Color.web("#474d30"));
-            g.setLineWidth(1.2);
-            g.strokeLine(-2, -31, -2, -20);
-            g.strokeLine(3, -31, 3, -20);
-            zeichneMuster(g, -10, -21, 20, 5, Color.web("#b3262e"), Color.web("#f0c04a"));
+            zeichneKurdischeTracht(g, breit);
         } else if (figur == 1) {
-            // Bestickte Weste über dem hellen Hemd
-            g.setFill(Color.web("#8c2233"));
-            g.fillPolygon(new double[] {-breit, -2, -3, -9}, new double[] {-31, -31, -16, -16}, 4);
-            g.fillPolygon(new double[] {4, breit, 9, 5}, new double[] {-31, -31, -16, -16}, 4);
-            g.setStroke(GOLD);
-            g.setLineWidth(1.2);
-            g.strokeLine(-2, -31, -3, -17);
-            g.strokeLine(4, -31, 5, -17);
-            zeichneMuster(g, -10, -19, 20, 4, Color.web("#2f6f73"), GOLD);
+            zeichneBlauenMantel(g, breit);
         } else {
-            g.setStroke(Color.web("#cfd3da"));
-            g.setLineWidth(1);
-            g.strokeLine(3, -30, 3, -6);
+            zeichneWeissesGewand(g, breit);
         }
+        // Schatten am Rücken, damit der Körper rund wirkt
+        Grafik.zeichneFlaeche(g, SCHATTEN, -breit, -34, -breit + 4, -35, -3, -17, -7, -17);
         if (istSuper) {
-            // Brustmuskeln
-            g.setStroke(Color.web("#2b2440", 0.45));
-            g.setLineWidth(1.3);
-            g.strokeArc(-9, -32, 9, 8, 180, 180, ArcType.OPEN);
-            g.strokeArc(1, -32, 9, 8, 180, 180, ArcType.OPEN);
+            // Brust- und Bauchmuskeln
+            Grafik.zeichneFlaeche(g, HAUT, -5, -35, 8, -35, 6, -20, -2, -20);
+            g.setStroke(HAUT_SCHATTEN);
+            g.setLineWidth(1);
+            g.strokeArc(-5, -34, 6.5, 6, 180, 180, ArcType.OPEN);
+            g.strokeArc(1.5, -34, 6.5, 6, 180, 180, ArcType.OPEN);
+            g.strokeLine(1.8, -29, 2, -20);
+            g.strokeLine(-2.5, -25.5, 6, -25.5);
+            g.strokeLine(-2, -22.5, 5.5, -22.5);
         }
+    }
+
+    /** Olivgrüne Jacke mit Brusttaschen und gemustertem Stoffgürtel. */
+    private static void zeichneKurdischeTracht(GraphicsContext g, double breit) {
+        Grafik.zeichneFlaeche(g, Color.web("#737a52"), -breit, -34, -3, -36, 4, -36, breit, -34, 7, -17, -7, -17);
+        Grafik.zeichneFlaeche(g, Color.web("#575e3d"), -1, -36, 4, -36, 3, -20, 1, -20);
+        g.setStroke(Color.web("#474d30"));
+        g.setLineWidth(0.8);
+        g.strokeRect(-5.5, -30.5, 4, 4);
+        g.strokeRect(4, -30.5, 3, 4);
+        g.strokeLine(-5.5, -29.3, -1.5, -29.3);
+        g.strokeLine(4, -29.3, 7, -29.3);
+        zeichneMuster(g, -7.5, -21.5, 15, 5, Color.web("#a3222c"), Color.web("#f0c04a"));
+    }
+
+    /** Blauer Mantel mit goldener Borte, gestreiftes Hemd, Gurt und Dolch. */
+    private static void zeichneBlauenMantel(GraphicsContext g, double breit) {
+        Color blau = Color.web("#3f7f9e");
+        Grafik.zeichneFlaeche(g, Color.web("#efe4d2"), -4, -35, 6, -35, 6, -17, -4, -17);
+        g.setStroke(Color.web("#b04a48"));
+        g.setLineWidth(0.8);
+        for (double x = -2.5; x < 6; x += 2.2) {
+            g.strokeLine(x, -34, x, -18);
+        }
+        Grafik.zeichneFlaeche(g, Color.web("#6d1f28"), -1, -36, 4, -36, 1.8, -29);
+
+        // Die beiden Seiten vom Mantel reichen bis über die Knie
+        Grafik.zeichneFlaeche(g, blau, -breit, -34, -2, -36, -3, -18, -4, -5, -11, -5, -8, -18);
+        Grafik.zeichneFlaeche(g, blau, breit, -34, 4.5, -36, 5, -18, 5, -5, 10.5, -5, 8, -18);
+        g.setStroke(BORTE);
+        g.setLineWidth(1.2);
+        g.strokePolyline(new double[] {-2, -3, -4, -11}, new double[] {-36, -18, -5.5, -5.5}, 4);
+        g.strokePolyline(new double[] {4.5, 5, 5, 10.5}, new double[] {-36, -18, -5.5, -5.5}, 4);
+
+        // Gurt über der Brust, Gürtel und Dolch
+        g.setLineWidth(1);
+        g.strokeLine(-2, -34, 5, -22);
+        g.setFill(Color.web("#3c2a22"));
+        g.fillRect(-5, -21, 11, 2.6);
+        g.setFill(STAHL);
+        g.fillOval(-1, -21, 2.4, 2.4);
+        g.fillOval(2.5, -21, 2.4, 2.4);
+        Grafik.zeichneFlaeche(g, Color.web("#9c2230"), -4, -19, -2, -21, 7, -14, 6, -13);
+        Grafik.zeichneFlaeche(g, BORTE, -6, -21, -4.5, -22.5, -2, -20, -3.5, -19);
+    }
+
+    /** Langes weißes Gewand mit Knopfleiste und Quaste. */
+    private static void zeichneWeissesGewand(GraphicsContext g, double breit) {
+        Grafik.zeichneFlaeche(g, Color.web("#fafafa"), -breit, -34, -3, -36, 4, -36, breit, -34, 7, -17, -7, -17);
+        g.setStroke(Color.web("#b9bfca"));
+        g.setLineWidth(0.9);
+        g.strokeLine(2.5, -35, 2.5, -22);
+        g.strokeLine(-2, -20, -3, -5);
+        g.strokeLine(4, -20, 5, -5);
+        g.setFill(Color.web("#b9bfca"));
+        g.fillOval(1.6, -23, 2, 4);
     }
 
     /** Ein Streifen mit kleinen Rauten, wie auf einem gewebten Tuch. */
@@ -143,64 +230,97 @@ public class FigurenGrafik {
     private static void zeichneKopf(GraphicsContext g, int figur, boolean istSuper) {
         if (figur == 2 && !istSuper) {
             // Das Tuch fällt hinten über die Schultern
-            g.setFill(Color.web("#e9ebef"));
-            g.fillRoundRect(-13, -47, 15, 24, 9, 9);
+            Grafik.zeichneFlaeche(g, Color.web("#dfe3ea"), -7, -49, 0, -49, -1, -34, -4, -27, -11, -26, -9, -38);
         }
+        // Gesicht mit Nase und Ohr
         g.setFill(HAUT);
-        g.fillOval(-9, -48, 20, 19);
+        g.fillRoundRect(-5.5, -50, 12.5, 15.5, 10, 11);
+        Grafik.zeichneFlaeche(g, HAUT, 6, -45, 9.3, -41.2, 6, -40.3);
+        g.setFill(HAUT_SCHATTEN);
+        g.fillOval(-4.5, -44.5, 3, 4.5);
 
-        // Bart: untere Hälfte vom Gesicht, dazu ein Oberlippenbart
-        g.setFill(HAARE[figur]);
-        g.fillArc(-9, -48, 20, 19.5, 185, 170, ArcType.CHORD);
-        g.setFill(HAUT);
-        g.fillOval(-2, -43, 12, 7);
-        g.setStroke(Color.web("#8a4b3a"));
-        g.setLineWidth(1.2);
-        g.strokeLine(4, -34.5, 8, -34.5);
+        zeichneBart(g, figur);
 
         // Auge und Augenbraue
         g.setFill(Color.WHITE);
-        g.fillOval(3, -43, 5, 5);
-        g.setFill(istSuper ? Color.web("#18b8a8") : DUNKEL);
-        g.fillOval(5, -42.5, 3, 4);
-        g.setStroke(istSuper ? GOLD : HAARE[figur]);
-        g.setLineWidth(1.6);
-        g.strokeLine(2, -44, 8, istSuper ? -42.5 : -44.5);
+        g.fillOval(2.2, -45.2, 3.8, 2.7);
+        g.setFill(istSuper ? Color.web("#12b5a6") : DUNKEL);
+        g.fillOval(3.8, -45.2, 2, 2.7);
+        g.setStroke(istSuper ? Color.web("#e0a400") : HAARE[figur]);
+        g.setLineWidth(1.2);
+        g.strokeLine(1.6, -46.6, 6.2, istSuper ? -45.6 : -46.9);
 
         if (istSuper) {
             zeichneStachelhaare(g);
         } else if (figur == 0) {
             zeichneTurban(g);
         } else if (figur == 1) {
-            g.setFill(HAARE[1]);
-            g.fillArc(-10, -51, 21, 19, 15, 200, ArcType.CHORD);
-            g.fillOval(-11, -46, 7, 11);
-            g.fillOval(0, -52, 11, 7);
+            zeichneFellmuetze(g);
         } else {
-            g.setFill(Color.WHITE);
-            g.fillArc(-11, -52, 23, 19, 0, 200, ArcType.CHORD);
-            g.setFill(Color.web("#1b1b1f"));
-            g.fillRoundRect(-11, -46.5, 22, 2.2, 2, 2);
-            g.fillRoundRect(-11, -49.5, 21, 2.2, 2, 2);
+            zeichneKopftuch(g);
         }
+    }
+
+    private static void zeichneBart(GraphicsContext g, int figur) {
+        Color farbe = HAARE[figur];
+        if (figur != 1) {
+            Grafik.zeichneFlaeche(g, farbe, -3, -42, 0, -39.5, 3.5, -40.2, 7, -39.8, 7, -36, 4, -33.2, 0, -34, -3, -37);
+        }
+        // Schnurrbart, bei der zweiten Figur mit Spitzen nach unten
+        double spitze = figur == 1 ? -36.5 : -38.8;
+        Grafik.zeichneFlaeche(g, farbe, 5, -40.6, 8, -39.6, 7.6, spitze, 5, -39, 1.8, spitze, 2, -39.5);
+        g.setStroke(Color.web("#8a4b3a"));
+        g.setLineWidth(0.9);
+        g.strokeLine(3.6, -37.8, 6.4, -37.8);
     }
 
     private static void zeichneTurban(GraphicsContext g) {
         g.setFill(Color.web("#2a2326"));
-        g.fillOval(-12, -54, 24, 13);
-        zeichneMuster(g, -12, -48, 24, 5, Color.web("#8c2230"), Color.web("#f3e3c0"));
-        g.setFill(Color.web("#8c2230"));
-        g.fillPolygon(new double[] {-11, -6, -13}, new double[] {-46, -44, -33}, 3);
+        g.fillOval(-7.5, -56, 16, 11);
+        // Gewickelte Stoffbahnen mit Muster
+        zeichneMuster(g, -8, -50.5, 17, 4, Color.web("#8c2230"), Color.web("#f3e3c0"));
+        zeichneMuster(g, -7, -54, 15, 3.4, Color.web("#3a4a66"), Color.web("#e2a54a"));
+        Grafik.zeichneFlaeche(g, Color.web("#8c2230"), -7.5, -49, -4.5, -47, -6, -38, -9.5, -36);
+        g.setStroke(Color.web("#f3e3c0"));
+        g.setLineWidth(0.7);
+        g.strokeLine(-9.3, -37.5, -6, -39.3);
+    }
+
+    private static void zeichneFellmuetze(GraphicsContext g) {
+        // Braune Haare schauen hinten und an der Seite heraus
+        Grafik.zeichneFlaeche(g, HAARE[1], -6, -50, 0, -50, -1.5, -46, -3, -45, -4, -38, -7.5, -39);
+        Color fell = Color.web("#33251f");
+        Grafik.zeichneFlaeche(g, fell, -7, -48, -7.5, -56, -4, -61, 3, -62, 7, -58, 7.8, -48.5);
+        g.setStroke(Color.web("#5c463a"));
+        g.setLineWidth(0.8);
+        for (int i = 0; i < 9; i++) {
+            double x = -5.5 + i % 3 * 4.5;
+            double y = -58 + i / 3 * 3.5;
+            g.strokeLine(x, y, x + 1.5, y + 2);
+        }
+    }
+
+    private static void zeichneKopftuch(GraphicsContext g) {
+        Grafik.zeichneFlaeche(g, Color.WHITE, -7, -47, -6, -53, -1, -55.5, 4, -54.5, 7.5, -48.5,
+                2, -47.5, -1.5, -45, -2.5, -36, -6, -31, -9, -33);
+        g.setStroke(Color.web("#c9ced8"));
+        g.setLineWidth(0.7);
+        g.strokeLine(-4, -46, -5.5, -34);
+        g.strokeLine(-6, -46, -7.5, -36);
+        g.setStroke(Color.web("#17171b"));
+        g.setLineWidth(1.7);
+        g.strokeLine(-6.8, -50, 7, -50);
+        g.strokeLine(-6.2, -52.3, 6, -52.3);
     }
 
     private static void zeichneStachelhaare(GraphicsContext g) {
-        g.setFill(GOLD);
-        g.fillPolygon(new double[] {-10, -17, -11, -15, -7, -6, 0, 5, 6, 13, 10, 11},
-                new double[] {-38, -47, -47, -58, -53, -66, -55, -65, -54, -57, -48, -45}, 12);
+        Grafik.zeichneFlaeche(g, GOLD, -5, -41, -10, -45, -7, -46, -13, -54, -7, -52, -8, -63, -2, -55, 1, -67,
+                4, -55, 9, -62, 8, -53, 12, -54, 7.5, -47, 4, -50, 2, -46.5, 0, -50, -2, -45, -3, -46);
         g.setStroke(Color.web("#e0a400"));
-        g.setLineWidth(1);
-        g.strokeLine(-6, -60, -4, -48);
-        g.strokeLine(4, -60, 3, -48);
+        g.setLineWidth(0.8);
+        g.strokeLine(-6, -59, -4, -50);
+        g.strokeLine(1, -62, 1, -51);
+        g.strokeLine(7, -58, 5, -51);
     }
 
     private static void zeichneWaffe(GraphicsContext g, Waffe waffe, boolean greiftAn) {
@@ -271,6 +391,23 @@ public class FigurenGrafik {
         g.fillRoundRect(2, 5, 18, 10, 4, 4);
         g.setFill(Color.web("#e8405a"));
         g.fillPolygon(new double[] {18, 28, 18}, new double[] {4, 10, 16}, 3);
+        g.restore();
+    }
+
+    /** Eine blaue Energiewelle, 60 x 20 Pixel. */
+    public static void zeichneEnergiewelle(GraphicsContext g, double x, double y, boolean nachRechts) {
+        g.save();
+        g.translate(nachRechts ? x : x + 60, y);
+        g.scale(nachRechts ? 1 : -1, 1);
+        g.setFill(Color.web("#2f8dff", 0.35));
+        g.fillRoundRect(-26, 1, 70, 18, 18, 18);
+        g.fillOval(26, -7, 38, 34);
+        g.setFill(Color.web("#6cc8ff", 0.8));
+        g.fillRoundRect(-14, 5, 58, 10, 10, 10);
+        g.fillOval(32, -2, 28, 24);
+        g.setFill(Color.WHITE);
+        g.fillRoundRect(0, 8, 44, 4, 4, 4);
+        g.fillOval(38, 3, 16, 14);
         g.restore();
     }
 }
