@@ -134,7 +134,7 @@ public class Spiel {
             return;
         }
         if (spieler.istSuper() || spieler.getWaffe() == Waffe.BAZOOKA) {
-            geschosse.add(spieler.erstelleGeschoss());
+            geschosse.add(spieler.erstelleGeschoss(sucheZiel()));
             ton.spiele(spieler.istSuper() ? "welle" : "rakete");
         } else {
             ton.spiele("schwert");
@@ -144,6 +144,20 @@ public class Spiel {
                 }
             }
         }
+    }
+
+    /** Das nächste Monster, zu dem die Figur schaut, oder null. */
+    private Gegner sucheZiel() {
+        Gegner ziel = null;
+        double kleinster = 550;
+        for (Gegner gegner : level.getGegner()) {
+            double abstand = Math.hypot(gegner.x - spieler.x, gegner.y - spieler.y);
+            if (abstand < kleinster && spieler.schautZu(gegner)) {
+                ziel = gegner;
+                kleinster = abstand;
+            }
+        }
+        return ziel;
     }
 
     private void pruefeGegner(double zeit) {
@@ -161,7 +175,7 @@ public class Spiel {
                 continue;
             }
             if (spieler.istSuper()) {
-                triff(gegner, 2);
+                triff(gegner, gegner instanceof Boss ? 1 : 2);
             } else if (spieler.springtAuf(gegner)) {
                 triff(gegner, 1);
                 spieler.pralleAb();
@@ -213,7 +227,9 @@ public class Spiel {
         }
         for (Gegner gegner : level.getGegner()) {
             if (gegner.istAktiv() && geschoss.beruehrt(gegner)) {
-                triff(gegner, geschoss.getSchaden());
+                // Ein Boss hält Energiewellen besser aus
+                boolean schwach = gegner instanceof Boss && geschoss.istEnergiewelle();
+                triff(gegner, schwach ? 1 : geschoss.getSchaden());
                 return true;
             }
         }

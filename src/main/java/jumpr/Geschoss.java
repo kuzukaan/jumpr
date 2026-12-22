@@ -8,7 +8,7 @@ public class Geschoss extends Objekt {
     public enum Art {
 
         FEUERBALL(230, 26, 1),
-        SCHLEIM(240, 20, 1),
+        SCHLEIM(190, 20, 1),
         RAKETE(600, 26, Waffe.BAZOOKA.schaden),
         /** Die blaue Welle aus den Händen, nur mit Superkraft. */
         ENERGIEWELLE(520, 60, 2);
@@ -36,10 +36,10 @@ public class Geschoss extends Objekt {
         this.tempoY = 0;
     }
 
-    /** Schleim fliegt genau dorthin, wo das Ziel beim Werfen war. */
-    public Geschoss(double startX, double startY, Objekt ziel) {
-        super(startX - 10, startY - 10, Art.SCHLEIM.breite, 20);
-        this.art = Art.SCHLEIM;
+    /** Fliegt genau dorthin, wo das Ziel beim Abschuss war. */
+    public Geschoss(double startX, double startY, Objekt ziel, Art art) {
+        super(startX - art.breite / 2, startY - 10, art.breite, 20);
+        this.art = art;
         double wegX = ziel.x + ziel.breite / 2 - startX;
         double wegY = ziel.y + ziel.hoehe / 2 - startY;
         double laenge = Math.hypot(wegX, wegY);
@@ -62,6 +62,10 @@ public class Geschoss extends Objekt {
         return art == Art.FEUERBALL || art == Art.SCHLEIM;
     }
 
+    public boolean istEnergiewelle() {
+        return art == Art.ENERGIEWELLE;
+    }
+
     public int getSchaden() {
         return art.schaden;
     }
@@ -73,7 +77,8 @@ public class Geschoss extends Objekt {
             case FEUERBALL -> MonsterGrafik.zeichneFeuerball(g, x, y, nachRechts);
             case SCHLEIM -> MonsterGrafik.zeichneSchleim(g, x, y);
             case RAKETE -> FigurenGrafik.zeichneRakete(g, x, y, nachRechts);
-            case ENERGIEWELLE -> FigurenGrafik.zeichneEnergiewelle(g, x, y, nachRechts);
+            case ENERGIEWELLE -> FigurenGrafik.zeichneEnergiewelle(g, x + breite / 2, y + hoehe / 2,
+                    Math.toDegrees(Math.atan2(tempoY, tempoX)));
         }
     }
 }

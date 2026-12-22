@@ -9,9 +9,9 @@ public class Zyklop extends Gegner {
     private static final double REICHWEITE = 42;
 
     // Ablauf eines Schlags in Sekunden
-    private static final double AUSHOLEN = 0.45;
+    private static final double AUSHOLEN = 0.7;
     private static final double SCHLAGEN = 0.2;
-    private static final double PAUSE = 1.2;
+    private static final double PAUSE = 1.8;
 
     /** Sekunden seit dem Ausholen. Am Anfang ist die Pause schon vorbei. */
     private double schlagZeit = PAUSE;

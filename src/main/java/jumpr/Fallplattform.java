@@ -5,7 +5,7 @@ import javafx.scene.canvas.GraphicsContext;
 /** Eine morsche Plattform: Kurz nach dem Betreten fällt sie nach unten. */
 public class Fallplattform extends Plattform {
 
-    private static final double HAELT = 0.6;
+    private static final double HAELT = 0.9;
     private static final double KOMMT_ZURUECK = 3;
 
     private final double obenX;

@@ -5,13 +5,13 @@ import javafx.scene.canvas.GraphicsContext;
 /** Ein fliegendes Auge. Es wirft Schleim auf die Figur. */
 public class Flugauge extends Flieger {
 
-    private static final double WURFWEITE = 420;
-    private static final double WURF_PAUSE = 2.2;
+    private static final double WURFWEITE = 360;
+    private static final double WURF_PAUSE = 3.2;
 
     private double zeitBisWurf = 1;
 
     public Flugauge(double x, double y) {
-        super(x, y, 38, 34, 90, 120, 35);
+        super(x, y, 38, 34, 70, 120, 25);
     }
 
     @Override
@@ -26,7 +26,7 @@ public class Flugauge extends Flieger {
             return null;
         }
         zeitBisWurf = WURF_PAUSE;
-        return new Geschoss(x + breite / 2, y + hoehe / 2, spieler);
+        return new Geschoss(x + breite / 2, y + hoehe / 2, spieler, Geschoss.Art.SCHLEIM);
     }
 
     @Override

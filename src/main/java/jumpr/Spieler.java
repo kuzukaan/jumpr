@@ -16,7 +16,7 @@ public class Spieler extends Figur {
     private static final double TRAMPOLIN = 1120;
 
     // Zeiten in Sekunden
-    private static final double SUPERKRAFT = 6;
+    private static final double SUPERKRAFT = 15;
     private static final double ANGRIFF_PAUSE = 0.6;
 
     private final int figur;
@@ -92,7 +92,7 @@ public class Spieler extends Figur {
 
     /** Kommt die Figur von oben auf das Objekt? */
     public boolean springtAuf(Objekt objekt) {
-        return y > yVorher && yVorher + hoehe <= objekt.y + objekt.hoehe / 2;
+        return y > yVorher && yVorher + hoehe <= objekt.y + objekt.hoehe * 0.7;
     }
 
     public void pralleAb() {
@@ -132,7 +132,7 @@ public class Spieler extends Figur {
         hoehe = neu;
     }
 
-    /** Der Stern macht für 6 Sekunden unverwundbar. */
+    /** Der Stern macht für 15 Sekunden unverwundbar. */
     public void starteSuperkraft() {
         superZeit = SUPERKRAFT;
     }
@@ -158,9 +158,18 @@ public class Spieler extends Figur {
                 && y < gegner.y + gegner.hoehe && y + hoehe > gegner.y;
     }
 
-    public Geschoss erstelleGeschoss() {
+    /** Die Energiewelle fliegt zum Ziel, ohne Ziel geradeaus. Die Rakete fliegt immer geradeaus. */
+    public Geschoss erstelleGeschoss(Gegner ziel) {
+        if (istSuper() && ziel != null) {
+            return new Geschoss(x + breite / 2, y + hoehe * 0.45, ziel, Geschoss.Art.ENERGIEWELLE);
+        }
         Geschoss.Art art = istSuper() ? Geschoss.Art.ENERGIEWELLE : Geschoss.Art.RAKETE;
         return new Geschoss(nachRechts ? x + breite : x, y + hoehe * 0.35, nachRechts, art);
+    }
+
+    /** Schaut die Figur in die Richtung vom Objekt? */
+    public boolean schautZu(Objekt objekt) {
+        return objekt.x + objekt.breite / 2 > x + breite / 2 == nachRechts;
     }
 
     public boolean istGross() {

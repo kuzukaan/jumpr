@@ -556,11 +556,12 @@ public class FigurenGrafik {
         g.restore();
     }
 
-    /** Eine blaue Energiewelle, 60 x 20 Pixel. */
-    public static void zeichneEnergiewelle(GraphicsContext g, double x, double y, boolean nachRechts) {
+    /** Eine blaue Energiewelle, 60 x 20 Pixel. Winkel 0 zeigt nach rechts, x und y sind die Mitte. */
+    public static void zeichneEnergiewelle(GraphicsContext g, double x, double y, double winkel) {
         g.save();
-        g.translate(nachRechts ? x : x + 60, y);
-        g.scale(nachRechts ? 1 : -1, 1);
+        g.translate(x, y);
+        g.rotate(winkel);
+        g.translate(-30, -10);
         g.setFill(Color.web("#2f8dff", 0.35));
         g.fillRoundRect(-26, 1, 70, 18, 18, 18);
         g.fillOval(26, -7, 38, 34);

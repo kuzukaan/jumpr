@@ -12,7 +12,7 @@ Team TrojanHorses: Emanuel, Shervin, Daud und Kaan
 - Eine Welt mit vier Leveln, jedes mit eigener Landschaft und Musik
 - Golems, Zyklopen, fliegende Augen und Höllenhunde
 - Kurze Szenen mit dem Sohn vom Schlächter
-- Energydrink macht groß, der Stern gibt 6 Sekunden Superkraft
+- Energydrink macht groß, der Stern gibt 15 Sekunden Superkraft
 - Stacheln, Trampoline, Ziegel, bewegte und morsche Plattformen
 - Endkampf gegen den Schlächter in seiner Arena, mit Bazooka oder Schwertern aus der Kiste
 - Fünf Spielfiguren, drei Spielstände und Highscores
@@ -50,7 +50,7 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 
 - **Bonusblock:** Wer klein ist, bekommt einen Energydrink und wird groß. Wer groß ist, bekommt einen Stern.
 - **Groß:** hält einen Treffer aus und zerstört Ziegel mit dem Kopf.
-- **Stern:** 6 Sekunden unverwundbar. Mit E schießt man blaue Energiewellen, Gegner nehmen auch bei Berührung Schaden.
+- **Stern:** 15 Sekunden unverwundbar. Mit E schießt man blaue Energiewellen auf das nächste Monster, Gegner nehmen auch bei Berührung Schaden.
 - **1-4:** Zuerst kommt der Sohn (6 Leben), dann geht es in die Arena zum Schlächter.
 - **Schlächter:** hat 20 Leben. Bei der Hälfte fallen zwei Kisten herunter, man darf eine nehmen.
 
@@ -58,7 +58,7 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 |---|---|
 | Draufspringen | 1 |
 | Schwerter | 2 |
-| Energiewelle (mit Stern) | 2 |
+| Energiewelle (mit Stern) | 2, beim Schlächter und seinem Sohn 1 |
 | Bazooka | besiegt den Boss sofort |
 
 ## Steuerung
