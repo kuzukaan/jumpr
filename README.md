@@ -105,5 +105,5 @@ Sie liegen in `.jumpr/jumpr.properties` im Benutzerordner. Löscht man die Datei
 
 ## Einsatz von KI
 
-Konzept und Anforderungen stammen vom Team TrojanHorses. Für Ideen, Inspiration und die Umsetzung
-haben wir das KI-Werkzeug Claude (Anthropic) eingesetzt.
+Konzept und Anforderungen stammen vom Team TrojanHorses.
+Im Projekt wurde die KI Claude (Anthropic) eingesetzt.
