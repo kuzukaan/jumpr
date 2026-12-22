@@ -102,3 +102,8 @@ Jedes Level braucht genau ein `S` und ein `Z`.
 ## Spielstände
 
 Sie liegen in `.jumpr/jumpr.properties` im Benutzerordner. Löscht man die Datei, beginnt alles neu.
+
+## Einsatz von KI
+
+Konzept und Anforderungen stammen vom Team TrojanHorses. Für Ideen, Inspiration und die Umsetzung
+(Code, Grafik und Sounds) haben wir das KI-Werkzeug Claude (Anthropic) eingesetzt.
