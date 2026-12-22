@@ -1,74 +1,49 @@
 package jumpr;
 
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Label;
-import javafx.scene.input.KeyCode;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-/** Screen S1: Logo und Hauptmenü, bedient mit Pfeiltasten und Enter. */
+/** Screen S1: Logo und Hauptmenü. */
 public class Startbildschirm {
 
-    private static final String[] MENUE =
-            {"Neues Spiel", "Fortsetzen", "Highscores", "Optionen", "Beenden"};
-
     private final Main main;
-    private final Label[] punkte = new Label[MENUE.length];
-    private final Label hinweis = new Label("↑ ↓ auswählen · Enter bestätigen");
-    private int auswahl = 0;
+    private final Label hinweis = Bausteine.text(Texte.hole("menue.hinweis"), "hinweis");
 
     public Startbildschirm(Main main) {
         this.main = main;
     }
 
-    public Scene erstelleScene() {
-        Label logo = new Label("JUMPR");
-        logo.setStyle("-fx-font-size: 80px; -fx-font-weight: bold;");
+    public void zeige() {
+        Canvas hintergrund = Grafik.erstelleHintergrund();
+        int boden = Main.HOEHE - Level.BLOCK;
+        Grafik.zeichneSpieler(hintergrund.getGraphicsContext2D(), 150, boden - 40, true, 0, false);
+        Grafik.zeichneGegner(hintergrund.getGraphicsContext2D(), 780, boden - 28);
 
-        VBox box = new VBox(10, logo);
+        Menue menue = new Menue(this::ausgewaehlt,
+                "menue.neu", "menue.fortsetzen", "menue.highscores", "menue.optionen", "menue.beenden");
+        VBox box = new VBox(10, Bausteine.text("JUMPR", "logo"), menue, hinweis);
         box.setAlignment(Pos.CENTER);
-        box.setStyle("-fx-background-color: #bfe3f5;");
-
-        for (int i = 0; i < MENUE.length; i++) {
-            punkte[i] = new Label(MENUE[i]);
-            punkte[i].setPrefWidth(260);
-            punkte[i].setAlignment(Pos.CENTER);
-            box.getChildren().add(punkte[i]);
-        }
-        box.getChildren().add(hinweis);
-        zeigeAuswahl();
-
-        Scene scene = new Scene(box, Main.BREITE, Main.HOEHE);
-        scene.setOnKeyPressed(e -> tasteGedrueckt(e.getCode()));
-        return scene;
+        main.zeige(new StackPane(hintergrund, box), menue::taste);
     }
 
-    private void tasteGedrueckt(KeyCode taste) {
-        if (taste == KeyCode.UP && auswahl > 0) {
-            auswahl--;
-        } else if (taste == KeyCode.DOWN && auswahl < MENUE.length - 1) {
-            auswahl++;
-        } else if (taste == KeyCode.ENTER) {
-            fuehreAus();
-        }
-        zeigeAuswahl();
-    }
-
-    private void fuehreAus() {
-        switch (MENUE[auswahl]) {
-            case "Neues Spiel" -> main.starteLevel("1-1");
-            case "Beenden" -> main.beenden();
-            default -> hinweis.setText(MENUE[auswahl] + " gibt es noch nicht.");
+    private void ausgewaehlt(int nr) {
+        switch (nr) {
+            case 0 -> main.zeigeNeuesSpiel();
+            case 1 -> setzeFort();
+            case 2 -> main.zeigeHighscores(main::zeigeStartbildschirm);
+            case 3 -> main.zeigeOptionen(main::zeigeStartbildschirm);
+            default -> main.beenden();
         }
     }
 
-    /** Färbt den ausgewählten Menüpunkt dunkel und alle anderen weiß. */
-    private void zeigeAuswahl() {
-        for (int i = 0; i < punkte.length; i++) {
-            String farben = (i == auswahl)
-                    ? "-fx-background-color: #2b2b2b; -fx-text-fill: white;"
-                    : "-fx-background-color: white; -fx-text-fill: #2b2b2b;";
-            punkte[i].setStyle(farben + "-fx-font-size: 20px; -fx-padding: 8px;");
+    private void setzeFort() {
+        if (main.getSpeicher().slot >= 0) {
+            main.zeigeWeltkarte();
+        } else {
+            hinweis.setText(Texte.hole("menue.kein_stand"));
         }
     }
 }

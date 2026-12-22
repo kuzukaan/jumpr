@@ -1,109 +1,104 @@
 package jumpr;
 
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
-/** Die Spielfigur: laufen, rennen, springen und an Blöcken stehen bleiben. */
-public class Spieler {
-
-    private static final int BREITE = 30;
-    private static final int HOEHE = 40;
+/** Die Spielfigur: laufen, rennen, springen, auf Plattformen mitfahren. */
+public class Spieler extends Figur {
 
     // Geschwindigkeiten in Pixel pro Sekunde
     private static final double LAUFEN = 220;
     private static final double RENNEN = 360;
-    private static final double SPRUNG = 720;
-    private static final double MAX_FALLEN = 900;
-    private static final double SCHWERKRAFT = 1800;
+    private static final double SPRUNG = 760;
+    private static final double ABPRALLEN = 450;
 
-    private double x;
-    private double y;
-    private double tempoY = 0;
-    private boolean aufBoden = false;
+    private final int figur;
+    private boolean nachRechts = true;
+    private boolean stark = false;
+    private double schutzZeit = 0;
+    private double yVorher;
+    private Plattform plattform;
 
-    public Spieler(double x, double y) {
-        this.x = x;
-        this.y = y;
+    public Spieler(double x, double y, int figur) {
+        super(x, y, 30, 40);
+        this.figur = figur;
+        this.yVorher = y;
     }
 
-    /** Ein Schritt im Spiel. "zeit" sind die Sekunden seit dem letzten Bild. */
-    public void bewege(Steuerung steuerung, Level level, double zeit) {
+    /** Ein Schritt im Spiel. Gibt true zurück, wenn die Figur gerade abspringt. */
+    public boolean bewege(Steuerung steuerung, Level level, double zeit) {
+        yVorher = y;
+        schutzZeit = Math.max(0, schutzZeit - zeit);
+        if (plattform != null) {
+            bewegeX(plattform.getWeg(), level);
+        }
+
         double tempo = steuerung.rennen() ? RENNEN : LAUFEN;
         if (steuerung.links()) {
             bewegeX(-tempo * zeit, level);
+            nachRechts = false;
         }
         if (steuerung.rechts()) {
             bewegeX(tempo * zeit, level);
+            nachRechts = true;
         }
 
-        if (steuerung.springen() && aufBoden) {
+        boolean springt = steuerung.springen() && aufBoden;
+        if (springt) {
             tempoY = -SPRUNG;
         }
-        tempoY = Math.min(tempoY + SCHWERKRAFT * zeit, MAX_FALLEN);
-        bewegeY(tempoY * zeit, level);
+        falle(level, zeit);
+        landeAufPlattform(level);
+        return springt;
     }
 
-    private void bewegeX(double weg, Level level) {
-        x += weg;
-        if (beruehrtBlock(level)) {
-            // Zurück an die Kante des Blocks
-            if (weg > 0) {
-                x = spalteRechts() * Level.BLOCK - BREITE;
-            } else {
-                x = (spalteLinks() + 1) * Level.BLOCK;
-            }
-        }
-    }
-
-    private void bewegeY(double weg, Level level) {
-        y += weg;
-        aufBoden = false;
-        if (beruehrtBlock(level)) {
-            if (weg > 0) {
-                y = zeileUnten() * Level.BLOCK - HOEHE;
+    /** Auf einer Plattform steht man nur, wenn man von oben kommt. */
+    private void landeAufPlattform(Level level) {
+        plattform = null;
+        for (Plattform p : level.getPlattformen()) {
+            if (tempoY >= 0 && beruehrt(p) && yVorher + hoehe <= p.getY() + 1) {
+                y = p.getY() - hoehe;
+                tempoY = 0;
                 aufBoden = true;
-            } else {
-                y = (zeileOben() + 1) * Level.BLOCK;
+                plattform = p;
             }
-            tempoY = 0;
         }
     }
 
-    /** Die Figur ist kleiner als ein Block, also reicht es, die 4 Ecken zu prüfen. */
-    private boolean beruehrtBlock(Level level) {
-        return level.istBlock(spalteLinks(), zeileOben())
-                || level.istBlock(spalteRechts(), zeileOben())
-                || level.istBlock(spalteLinks(), zeileUnten())
-                || level.istBlock(spalteRechts(), zeileUnten());
+    /** Kommt die Figur von oben auf den Gegner? */
+    public boolean springtAuf(Gegner gegner) {
+        return y > yVorher && yVorher + hoehe <= gegner.y + gegner.hoehe / 2;
     }
 
-    private int spalteLinks() {
-        return (int) Math.floor(x / Level.BLOCK);
+    public void pralleAb() {
+        tempoY = -ABPRALLEN;
     }
 
-    // Die 0.01 sorgen dafür, dass genau an der Kante noch keine Berührung zählt.
-    private int spalteRechts() {
-        return (int) Math.floor((x + BREITE - 0.01) / Level.BLOCK);
+    /** Ein Treffer. Gibt true zurück, wenn er ein Leben kostet. */
+    public boolean wirdGetroffen() {
+        if (schutzZeit > 0) {
+            return false;
+        }
+        if (stark) {
+            stark = false;
+            schutzZeit = 1.5;
+            return false;
+        }
+        return true;
     }
 
-    private int zeileOben() {
-        return (int) Math.floor(y / Level.BLOCK);
+    public void machStark() {
+        stark = true;
     }
 
-    private int zeileUnten() {
-        return (int) Math.floor((y + HOEHE - 0.01) / Level.BLOCK);
+    public boolean istStark() {
+        return stark;
     }
 
+    @Override
     public void zeichne(GraphicsContext g) {
-        g.setFill(Color.CRIMSON);
-        g.fillRect(x, y, BREITE, HOEHE);
-    }
-
-    public double getX() {
-        return x;
-    }
-
-    public double getY() {
-        return y;
+        // Nach einem Treffer blinkt die Figur kurz
+        if ((int) (schutzZeit * 10) % 2 == 0) {
+            Grafik.zeichneSpieler(g, x, y, nachRechts, figur, stark);
+        }
     }
 }
