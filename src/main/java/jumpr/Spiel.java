@@ -8,7 +8,7 @@ import javafx.scene.canvas.GraphicsContext;
 /** Die Spielregeln für einen Versuch in einem Level. */
 public class Spiel {
 
-    public enum Status { LAEUFT, SOHN_BESIEGT, GEWONNEN, VERLOREN }
+    public enum Status { LAEUFT, SOHN_BESIEGT, SCHLAECHTER_BESIEGT, GEWONNEN, VERLOREN }
 
     public static final int ZEITLIMIT = 300;
     private static final int ZEIT_FUER_STERN = 150;
@@ -39,8 +39,14 @@ public class Spiel {
     public void betreteArena() {
         level = new Level(Level.ARENA);
         level.setzeAnStart(spieler);
+        level.getZieltor().setOffen(false);
         extras.clear();
         geschosse.clear();
+        status = Status.LAEUFT;
+    }
+
+    /** Nach der Szene mit Inarius kann man zum Tor gehen. */
+    public void spieleWeiter() {
         status = Status.LAEUFT;
     }
 
@@ -267,7 +273,13 @@ public class Spiel {
             status = Status.SOHN_BESIEGT;
             return;
         }
-        tor.setOffen(true);
+        if (!tor.istOffen()) {
+            // Der Schlächter ist gerade gefallen: Das Tor geht auf und Inarius kommt
+            tor.setOffen(true);
+            geschosse.clear();
+            status = Status.SCHLAECHTER_BESIEGT;
+            return;
+        }
         if (spieler.beruehrt(tor)) {
             status = Status.GEWONNEN;
         }

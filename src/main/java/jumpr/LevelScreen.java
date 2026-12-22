@@ -94,7 +94,10 @@ public class LevelScreen {
         szene = null;
         if (spiel.getStatus() == Spiel.Status.SOHN_BESIEGT) {
             spiel.betreteArena();
+            szene = new SzeneFeuer(false);
             main.getTon().spieleMusik("musik_" + Level.ARENA);
+        } else if (spiel.getStatus() == Spiel.Status.SCHLAECHTER_BESIEGT) {
+            spiel.spieleWeiter();
         }
     }
 
@@ -141,7 +144,11 @@ public class LevelScreen {
         if (spiel.getStatus() == Spiel.Status.SOHN_BESIEGT && szene == null) {
             steuerung.allesLoslassen();
             main.getTon().spiele("teleport");
-            szene = Szene.teleport();
+            szene = new SzeneFeuer(true);
+        } else if (spiel.getStatus() == Spiel.Status.SCHLAECHTER_BESIEGT && szene == null) {
+            steuerung.allesLoslassen();
+            main.getTon().spiele("engel");
+            szene = new SzeneInarius();
         } else if (spiel.getStatus() == Spiel.Status.GEWONNEN) {
             spielschleife.stop();
             main.getTon().spiele("ziel");

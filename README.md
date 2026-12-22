@@ -11,7 +11,7 @@ Team TrojanHorses: Emanuel, Shervin, Daud und Kaan
 
 - Eine Welt mit vier Leveln, jedes mit eigener Landschaft und Musik
 - Golems, Zyklopen, fliegende Augen und Höllenhunde
-- Kurze Szenen mit dem Sohn vom Schlächter
+- Kurze Szenen mit Paimon, dem Sohn vom Schlächter, und dem Engel Inarius
 - Energydrink macht groß, der Stern gibt 15 Sekunden Superkraft
 - Stacheln, Trampoline, Ziegel, bewegte und morsche Plattformen
 - Endkampf gegen den Schlächter in seiner Arena, mit Bazooka oder Schwertern aus der Kiste
@@ -51,8 +51,8 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 - **Bonusblock:** Wer klein ist, bekommt einen Energydrink und wird groß. Wer groß ist, bekommt einen Stern.
 - **Groß:** hält einen Treffer aus und zerstört Ziegel mit dem Kopf.
 - **Stern:** 15 Sekunden unverwundbar. Mit E schießt man blaue Energiewellen auf das nächste Monster, Gegner nehmen auch bei Berührung Schaden.
-- **1-4:** Zuerst kommt der Sohn (6 Leben), dann geht es in die Arena zum Schlächter.
-- **Schlächter:** hat 20 Leben. Bei der Hälfte fallen zwei Kisten herunter, man darf eine nehmen.
+- **1-4:** Zuerst kommt Paimon, der Sohn vom Schlächter (6 Leben). Danach teleportiert der Schlächter die Figur mit Feuer in seine Arena.
+- **Schlächter:** hat 20 Leben. Bei der Hälfte fallen zwei Kisten herunter, man darf eine nehmen. Nach dem Sieg erscheint Inarius und das Tor geht auf.
 
 | Angriff | Schaden |
 |---|---|
@@ -101,8 +101,8 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 | `Spieler` | Die Spielfigur |
 | `Gegner` | Oberklasse für `Golem`, `Zyklop`, `Flieger` und `Boss` |
 | `Flieger` | Oberklasse für `Flugauge` und `Hoellenhund` |
-| `Boss`, `Sohn` | Der Schlächter und sein Sohn (`Sohn` erbt von `Boss`) |
-| `Szene` | Kurze Szenen, in denen jemand spricht |
+| `Boss`, `Sohn` | Der Schlächter und sein Sohn Paimon (`Sohn` erbt von `Boss`) |
+| `Szene` | Oberklasse für `SzenePaimon`, `SzeneFeuer` und `SzeneInarius` |
 | `Extra`, `Kiste` | Energydrink oder Stern, Kiste mit Waffe |
 | `Waffe` | Die Waffen und ihr Schaden |
 | `Geschoss` | Feuerball, Schleim, Rakete oder Energiewelle |
@@ -139,7 +139,7 @@ Jedes Level braucht genau ein `S` und ein `Z`. Nur `1-4` hat kein `Z`, dort geht
 | `K` | Zyklop mit Schwert |
 | `A` | Fliegendes Auge, wirft Schleim |
 | `D` | Höllenhund |
-| `N` | Sohn vom Schlächter |
+| `N` | Paimon, der Sohn vom Schlächter |
 | `X` | Boss |
 | `1` `2` | Kiste mit Bazooka, Kiste mit Schwertern |
 | `B` | Bonusblock |
