@@ -3,6 +3,19 @@
 Ein 2D-Jump'n'Run in Java mit JavaFX.
 Team TrojanHorses: Emanuel, Shervin, Daud und Kaan
 
+| Menü | Weltkarte | Level |
+|---|---|---|
+| ![Menü](bilder/menue.png) | ![Weltkarte](bilder/weltkarte.png) | ![Level](bilder/level.png) |
+
+## Funktionen
+
+- Eine Welt mit vier Leveln, das letzte mit Boss
+- Gegner, Münzen, Bonusblöcke und bewegte Plattformen
+- Drei Spielfiguren, drei Spielstände und Highscores
+- Sterne und Bestzeit für jedes Level
+- Pausemenü, Musik, Soundeffekte und Vollbild
+- Deutsch und Englisch
+
 ## Starten
 
 Voraussetzung ist ein JDK 21 oder neuer. Maven muss man nicht installieren.

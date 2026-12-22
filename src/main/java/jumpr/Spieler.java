@@ -90,10 +90,6 @@ public class Spieler extends Figur {
         stark = true;
     }
 
-    public boolean istStark() {
-        return stark;
-    }
-
     @Override
     public void zeichne(GraphicsContext g) {
         // Nach einem Treffer blinkt die Figur kurz
