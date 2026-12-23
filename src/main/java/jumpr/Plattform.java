@@ -7,6 +7,7 @@ public class Plattform extends Objekt {
 
     private static final double TEMPO = 90;
 
+    protected final Landschaft land;
     private final double startX;
     private final double startY;
     private final double streckeX;
@@ -16,8 +17,9 @@ public class Plattform extends Objekt {
     private double wegY = 0;
 
     /** Die Strecken sagen, wie weit die Plattform nach rechts oder nach oben fährt. */
-    public Plattform(double x, double y, double streckeX, double streckeY) {
+    public Plattform(double x, double y, double streckeX, double streckeY, Landschaft land) {
         super(x, y, 2 * Level.BLOCK, 16);
+        this.land = land;
         startX = x;
         startY = y;
         this.streckeX = streckeX;
@@ -57,6 +59,6 @@ public class Plattform extends Objekt {
 
     @Override
     public void zeichne(GraphicsContext g) {
-        Grafik.zeichnePlattform(g, x, y, false);
+        Grafik.zeichnePlattform(g, x, y, false, land);
     }
 }

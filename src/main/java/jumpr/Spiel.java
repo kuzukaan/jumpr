@@ -8,7 +8,7 @@ import javafx.scene.canvas.GraphicsContext;
 /** Die Spielregeln für einen Versuch in einem Level. */
 public class Spiel {
 
-    public enum Status { LAEUFT, SOHN_BESIEGT, SCHLAECHTER_BESIEGT, GEWONNEN, VERLOREN }
+    public enum Status { LAEUFT, BOSS_BESIEGT, ZUR_ARENA, GEWONNEN, VERLOREN }
 
     public static final int ZEITLIMIT = 300;
     private static final int ZEIT_FUER_STERN = 150;
@@ -23,31 +23,49 @@ public class Spiel {
     private double restzeit = ZEITLIMIT;
     private int muenzen = 0;
     private int besiegte = 0;
+    /** Muss man in diesem Level zuerst einen Boss besiegen? */
+    private boolean mitBoss;
 
     public Spiel(Level level, int figur, Ton ton) {
         this.level = level;
         this.spieler = level.erstelleSpieler(figur);
         this.ton = ton;
         this.alleMuenzen = level.getMuenzen().size();
+        spieler.setReitet(level.istMitGundi());
+        beginneLevel();
+    }
+
+    private void beginneLevel() {
+        mitBoss = getBoss() != null;
+        status = Status.LAEUFT;
         if (level.getZieltor() != null) {
             // Das Tor ist zu, solange ein Boss lebt
-            level.getZieltor().setOffen(getBoss() == null);
+            level.getZieltor().setOffen(!mitBoss);
         }
     }
 
     /** Weiter in der Arena. Punkte, Zeit und Größe der Figur bleiben. */
     public void betreteArena() {
-        level = new Level(Level.ARENA);
+        level = new Level(level.getArena());
         level.setzeAnStart(spieler);
-        level.getZieltor().setOffen(false);
         extras.clear();
         geschosse.clear();
-        status = Status.LAEUFT;
+        beginneLevel();
     }
 
-    /** Nach der Szene mit Inarius kann man zum Tor gehen. */
+    /** Nach der Szene geht es weiter: in die Arena, zum Tor, oder das Level ist geschafft. */
     public void spieleWeiter() {
-        status = Status.LAEUFT;
+        if (level.getName().equals("2-2")) {
+            // Nach dem Riesenwurm ist Gundi gezähmt
+            spieler.setReitet(true);
+        }
+        if (status == Status.ZUR_ARENA || level.getZieltor() == null && level.getArena() != null) {
+            betreteArena();
+        } else if (level.getZieltor() == null) {
+            status = Status.GEWONNEN;
+        } else {
+            status = Status.LAEUFT;
+        }
     }
 
     /** Wird ca. 60 Mal pro Sekunde aufgerufen. */
@@ -139,9 +157,10 @@ public class Spiel {
         if (!spieler.greiftAn(steuerung)) {
             return;
         }
-        if (spieler.istSuper() || spieler.getWaffe() == Waffe.BAZOOKA) {
+        if (spieler.istSuper() || spieler.reitet() || spieler.getWaffe() != Waffe.SCHWERTER) {
             geschosse.add(spieler.erstelleGeschoss(sucheZiel()));
-            ton.spiele(spieler.istSuper() ? "welle" : "rakete");
+            String saeureOderRakete = spieler.reitet() ? "saeure" : "rakete";
+            ton.spiele(spieler.istSuper() ? "welle" : saeureOderRakete);
         } else {
             ton.spiele("schwert");
             for (Gegner gegner : level.getGegner()) {
@@ -183,7 +202,8 @@ public class Spiel {
             if (spieler.istSuper()) {
                 triff(gegner, gegner instanceof Boss ? 1 : 2);
             } else if (spieler.springtAuf(gegner)) {
-                triff(gegner, 1);
+                // Gundi ist so schwer, dass jedes normale Monster sofort besiegt ist
+                triff(gegner, spieler.reitet() && !(gegner instanceof Boss) ? 2 : 1);
                 spieler.pralleAb();
             } else {
                 verletzeSpieler();
@@ -191,7 +211,7 @@ public class Spiel {
         }
     }
 
-    /** Mit halbem Leben vom Schlächter fallen die Kisten herunter, man darf nur eine nehmen. */
+    /** Hat der Boss nur noch das halbe Leben, fallen die Kisten herunter, man darf nur eine nehmen. */
     private void pruefeKisten(double zeit) {
         if (!sindKistenDa()) {
             return;
@@ -233,9 +253,7 @@ public class Spiel {
         }
         for (Gegner gegner : level.getGegner()) {
             if (gegner.istAktiv() && geschoss.beruehrt(gegner)) {
-                // Ein Boss hält Energiewellen besser aus
-                boolean schwach = gegner instanceof Boss && geschoss.istEnergiewelle();
-                triff(gegner, schwach ? 1 : geschoss.getSchaden());
+                triff(gegner, geschoss.getSchaden(gegner));
                 return true;
             }
         }
@@ -267,21 +285,18 @@ public class Spiel {
         if (getBoss() != null || status != Status.LAEUFT) {
             return;
         }
-        Zieltor tor = level.getZieltor();
-        if (tor == null) {
-            // Ohne Tor geht es weiter, sobald der Sohn besiegt ist
-            status = Status.SOHN_BESIEGT;
-            return;
-        }
-        if (!tor.istOffen()) {
-            // Der Schlächter ist gerade gefallen: Das Tor geht auf und Inarius kommt
-            tor.setOffen(true);
+        if (mitBoss) {
+            // Der Boss ist gerade gefallen: Das Tor geht auf und die Szene beginnt
+            mitBoss = false;
             geschosse.clear();
-            status = Status.SCHLAECHTER_BESIEGT;
-            return;
-        }
-        if (spieler.beruehrt(tor)) {
-            status = Status.GEWONNEN;
+            if (level.getZieltor() != null) {
+                level.getZieltor().setOffen(true);
+            }
+            // Nach dem Kampf in 2-3 steigt man von Gundi ab, er geht für immer
+            spieler.setReitet(false);
+            status = Status.BOSS_BESIEGT;
+        } else if (spieler.beruehrt(level.getZieltor())) {
+            status = level.getArena() == null ? Status.GEWONNEN : Status.ZUR_ARENA;
         }
     }
 

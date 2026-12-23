@@ -47,6 +47,10 @@ public class Speicher {
         Spielstand stand = new Spielstand(name, zahl(daten, slot + "figur", 0));
         stand.leben = zahl(daten, slot + "leben", Spielstand.START_LEBEN);
         stand.highscore = zahl(daten, slot + "highscore", 0);
+        stand.gross = zahl(daten, slot + "gross", 0) == 1;
+        // Alte Spielstände haben noch keine Waffe
+        int waffe = zahl(daten, slot + "waffe", 0);
+        stand.waffe = Waffe.values()[waffe < 0 || waffe >= Waffe.values().length ? 0 : waffe];
         for (int nr = 0; nr < Level.NAMEN.length; nr++) {
             stand.punkte[nr] = zahl(daten, slot + "punkte" + nr, 0);
             stand.muenzen[nr] = zahl(daten, slot + "muenzen" + nr, 0);
@@ -84,6 +88,8 @@ public class Speicher {
         daten.setProperty(slot + "figur", "" + stand.figur);
         daten.setProperty(slot + "leben", "" + stand.leben);
         daten.setProperty(slot + "highscore", "" + stand.highscore);
+        daten.setProperty(slot + "gross", stand.gross ? "1" : "0");
+        daten.setProperty(slot + "waffe", "" + stand.waffe.ordinal());
         for (int nr = 0; nr < Level.NAMEN.length; nr++) {
             daten.setProperty(slot + "punkte" + nr, "" + stand.punkte[nr]);
             daten.setProperty(slot + "muenzen" + nr, "" + stand.muenzen[nr]);

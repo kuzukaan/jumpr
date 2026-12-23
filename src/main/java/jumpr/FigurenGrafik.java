@@ -11,8 +11,8 @@ public class FigurenGrafik {
 
     /** 0 = Kurde, 1 = Armenier, 2 = Araber, 3 = blonder Mann in Tracht, 4 = Frau. */
     public static final int FIGUREN = 5;
-    private static final int BLOND = 3;
-    private static final int FRAU = 4;
+    static final int BLOND = 3;
+    static final int FRAU = 4;
 
     private static final Color[] HAUT = {Color.web("#d9a272"), Color.web("#d9a272"), Color.web("#d9a272"),
             Color.web("#f3c8a4"), Color.web("#cf935f")};

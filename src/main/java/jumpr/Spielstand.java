@@ -11,6 +11,10 @@ public class Spielstand {
     public int leben = START_LEBEN;
     public int highscore = 0;
 
+    /** Größe und Waffe der Figur nach dem letzten geschafften Level. */
+    public boolean gross = false;
+    public Waffe waffe = Waffe.KEINE;
+
     public final int[] punkte = new int[ANZAHL];
     public final int[] muenzen = new int[ANZAHL];
     public final int[] sterne = new int[ANZAHL];
@@ -21,8 +25,10 @@ public class Spielstand {
         this.figur = figur;
     }
 
-    /** Speichert das Ergebnis eines Levels. Es zählt immer der beste Wert. */
+    /** Speichert das Ergebnis eines Levels. Bei den Punkten zählt immer der beste Wert. */
     public void trageEin(int nr, Spiel spiel) {
+        gross = spiel.getSpieler().istGross();
+        waffe = spiel.getSpieler().getWaffe();
         int gebraucht = Spiel.ZEITLIMIT - spiel.getRestzeit();
         if (!istGeschafft(nr) || gebraucht < bestzeit[nr]) {
             bestzeit[nr] = gebraucht;
@@ -37,17 +43,19 @@ public class Spielstand {
         return sterne[nr] > 0;
     }
 
+    /** Das erste Level jeder Welt ist immer offen, die anderen nach dem Level davor. */
     public boolean istOffen(int nr) {
-        return nr == 0 || istGeschafft(nr - 1);
+        return nr % Level.LEVEL_PRO_WELT == 0 || istGeschafft(nr - 1);
     }
 
-    /** Das höchste Level, das schon freigeschaltet ist. */
+    /** Das nächste Level nach dem letzten, das schon geschafft ist. */
     public int letztesLevel() {
-        int nr = 0;
-        while (nr < ANZAHL - 1 && istOffen(nr + 1)) {
-            nr++;
+        for (int nr = ANZAHL - 1; nr > 0; nr--) {
+            if (istGeschafft(nr - 1)) {
+                return nr;
+            }
         }
-        return nr;
+        return 0;
     }
 
     public int allePunkte() {

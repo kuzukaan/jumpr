@@ -9,6 +9,7 @@ import javafx.scene.control.Button;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 
 /** Screen S4 und S5: das Level mit Spielschleife, Kamera und Pausemenü. */
 public class LevelScreen {
@@ -20,6 +21,8 @@ public class LevelScreen {
     private final Canvas canvas = new Canvas(Main.BREITE, Main.HOEHE);
     private Spiel spiel;
     private Szene szene;
+    /** Läuft gerade die eigene Musik vom Boss? */
+    private boolean bossMusik = false;
     private Menue pausemenue;
     private VBox pausebox;
     private boolean pause = false;
@@ -42,6 +45,7 @@ public class LevelScreen {
                     pruefeSzene();
                 } else {
                     spiel.aktualisiere(steuerung, zeit);
+                    pruefeBossMusik();
                 }
             }
             zeichne();
@@ -80,24 +84,75 @@ public class LevelScreen {
     /** Wer schon in der Arena war, fängt nach einem Fehler dort wieder an. */
     private void starteNeu(boolean inArena) {
         spiel = new Spiel(new Level(Level.NAMEN[nr]), stand.figur, main.getTon());
+        spiel.getSpieler().uebernimm(stand, spiel.getLevel());
         if (inArena) {
             spiel.betreteArena();
         }
-        // Jedes Level hat sein eigenes Lied
+        spieleLevelMusik();
+    }
+
+    /** Jedes Level und jede Arena hat ein eigenes Lied. */
+    private void spieleLevelMusik() {
+        bossMusik = false;
         main.getTon().spieleMusik("musik_" + spiel.getLevel().getName());
     }
 
-    private void pruefeSzene() {
-        if (!szene.istFertig()) {
-            return;
+    /** Sobald man einen Zwischenboss sieht, beginnt seine Musik. */
+    private void pruefeBossMusik() {
+        Boss boss = spiel.getBoss();
+        if (!bossMusik && boss != null && boss.getMusik() != null && boss.sieht(spiel.getSpieler())) {
+            bossMusik = true;
+            main.getTon().spieleMusik(boss.getMusik());
         }
-        szene = null;
-        if (spiel.getStatus() == Spiel.Status.SOHN_BESIEGT) {
-            spiel.betreteArena();
-            szene = new SzeneFeuer(false);
-            main.getTon().spieleMusik("musik_" + Level.ARENA);
-        } else if (spiel.getStatus() == Spiel.Status.SCHLAECHTER_BESIEGT) {
-            spiel.spieleWeiter();
+    }
+
+    private void pruefeSzene() {
+        if (szene instanceof SzeneEnde ende) {
+            spieleMusikZumEnde(ende);
+        }
+        if (szene.istFertig()) {
+            szene = null;
+            if (spiel.getStatus() != Spiel.Status.LAEUFT) {
+                geheWeiter();
+            }
+        }
+    }
+
+    private void spieleMusikZumEnde(SzeneEnde ende) {
+        if (ende.istImBett()) {
+            main.getTon().spieleMusik("musik_morgen");
+        } else if (ende.istBoese()) {
+            main.getTon().spieleMusik("musik_boese");
+        }
+    }
+
+    /** Nach einem Boss oder dem Tor zur Arena. */
+    private void geheWeiter() {
+        String vorher = spiel.getLevel().getName();
+        spiel.spieleWeiter();
+        String jetzt = spiel.getLevel().getName();
+        if (!jetzt.equals(vorher)) {
+            // Die Figur ist jetzt in der Arena
+            szene = jetzt.equals("2-arena") ? new SzeneLicht(Color.web("#ffe0a0"), false) : new SzeneFeuer(false);
+            spieleLevelMusik();
+        }
+    }
+
+    /** Der Boss ist besiegt: zuerst die Musik, dann die Szene. */
+    private void bossBesiegt() {
+        String level = spiel.getLevel().getName();
+        steuerung.allesLoslassen();
+        szene = Szene.nachBoss(level, stand.figur);
+        if (level.endsWith("arena")) {
+            // Jede Welt hat ihre eigene ruhige Musik zum Sieg
+            main.getTon().spieleMusik("musik_sieg" + level.charAt(0));
+        } else {
+            spieleLevelMusik();
+        }
+        if (level.equals("1-4")) {
+            main.getTon().spiele("teleport");
+        } else if (szene == null) {
+            geheWeiter();
         }
     }
 
@@ -141,15 +196,15 @@ public class LevelScreen {
     }
 
     private void pruefeEnde() {
-        if (spiel.getStatus() == Spiel.Status.SOHN_BESIEGT && szene == null) {
+        if (szene != null) {
+            return;
+        }
+        if (spiel.getStatus() == Spiel.Status.BOSS_BESIEGT) {
+            bossBesiegt();
+        } else if (spiel.getStatus() == Spiel.Status.ZUR_ARENA) {
             steuerung.allesLoslassen();
             main.getTon().spiele("teleport");
-            szene = new SzeneFeuer(true);
-        } else if (spiel.getStatus() == Spiel.Status.SCHLAECHTER_BESIEGT && szene == null) {
-            steuerung.allesLoslassen();
-            // Ruhige Musik zum Sieg, sie läuft bis zur Weltkarte
-            main.getTon().spieleMusik("musik_sieg");
-            szene = new SzeneInarius();
+            szene = new SzeneLicht(Color.web(nr < 8 ? "#ffe0a0" : "#8a0d10"), true);
         } else if (spiel.getStatus() == Spiel.Status.GEWONNEN) {
             spielschleife.stop();
             main.getTon().spiele("ziel");
@@ -158,7 +213,7 @@ public class LevelScreen {
             main.getTon().spiele("verloren");
             stand.leben--;
             if (stand.leben > 0) {
-                starteNeu(spiel.getLevel().getName().equals(Level.ARENA));
+                starteNeu(spiel.getLevel().getName().endsWith("arena"));
             } else {
                 spielschleife.stop();
                 main.zeigeGameOver(nr);
@@ -188,10 +243,11 @@ public class LevelScreen {
         }
         if (szene != null) {
             szene.zeichne(g, spiel.getSpieler().getX() - kameraX);
-        } else if (spiel.getSpieler().istBewaffnet()) {
-            Grafik.zeichneHinweis(g, Texte.hole("waffe.hinweis"));
         } else if (spiel.sindKistenDa()) {
             Grafik.zeichneHinweis(g, Texte.hole("waffe.waehlen"));
+        } else if (spiel.getSpieler().istBewaffnet()) {
+            boolean gundi = spiel.getSpieler().reitet() && !spiel.getSpieler().istSuper();
+            Grafik.zeichneHinweis(g, Texte.hole(gundi ? "gundi.hinweis" : "waffe.hinweis"));
         }
     }
 

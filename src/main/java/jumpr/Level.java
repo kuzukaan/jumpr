@@ -11,10 +11,12 @@ import javafx.scene.canvas.GraphicsContext;
 public class Level {
 
     /** Alle Level der Welt in der richtigen Reihenfolge. */
-    public static final String[] NAMEN = {"1-1", "1-2", "1-3", "1-4"};
+    public static final String[] NAMEN = {
+            "1-1", "1-2", "1-3", "1-4",
+            "2-1", "2-2", "2-3", "2-4",
+            "3-1", "3-2", "3-3", "3-4"};
 
-    /** Hier kämpft man am Ende von 1-4 gegen den Schlächter. */
-    public static final String ARENA = "arena";
+    public static final int LEVEL_PRO_WELT = 4;
 
     /** Seitenlänge eines Blocks in Pixel. */
     public static final int BLOCK = 45;
@@ -64,11 +66,22 @@ public class Level {
             case 'D' -> gegner.add(new Hoellenhund(x, unten));
             case 'N' -> gegner.add(new Sohn(x, unten));
             case 'X' -> gegner.add(new Boss(x, unten));
-            case 'P' -> plattformen.add(new Plattform(x, y, 4 * BLOCK, 0));
-            case 'H' -> plattformen.add(new Plattform(x, y, 0, 4 * BLOCK));
-            case 'F' -> plattformen.add(new Fallplattform(x, y));
-            case '^' -> stacheln.add(new Stacheln(x, unten));
-            case 'T' -> trampoline.add(new Trampolin(x, unten));
+            case 'M' -> gegner.add(new Parasit(x, unten));
+            case 'E' -> gegner.add(new Spinne(x, unten));
+            case 'C' -> gegner.add(new Schlange(x, y));
+            case 'Q' -> gegner.add(new SchwarzerEngel(x, y));
+            case 'V' -> gegner.add(new Walkuere(x, unten));
+            case 'R' -> gegner.add(new Riesenwurm(x, unten));
+            case 'L' -> gegner.add(new Wolfsmann(x, unten));
+            case 'U' -> gegner.add(new Weltenboss(x, unten));
+            case 'J' -> gegner.add(new Ritter(x, unten));
+            case 'Y' -> gegner.add(new Drache(x));
+            case '6' -> gegner.add(new Satan(x, unten));
+            case 'P' -> plattformen.add(new Plattform(x, y, 4 * BLOCK, 0, landschaft));
+            case 'H' -> plattformen.add(new Plattform(x, y, 0, 4 * BLOCK, landschaft));
+            case 'F' -> plattformen.add(new Fallplattform(x, y, landschaft));
+            case '^' -> stacheln.add(new Stacheln(x, unten, landschaft));
+            case 'T' -> trampoline.add(new Trampolin(x, unten, landschaft));
             case '1' -> kisten.add(new Kiste(x, Waffe.BAZOOKA));
             case '2' -> kisten.add(new Kiste(x, Waffe.SCHWERTER));
             case 'Z' -> zieltor = new Zieltor(x, unten - 120);
@@ -123,7 +136,7 @@ public class Level {
                 } else if (zeichen == 'B' || zeichen == 'b') {
                     Grafik.zeichneBonusblock(g, spalte * BLOCK, zeile * BLOCK, zeichen == 'B');
                 } else if (zeichen == 'W') {
-                    Grafik.zeichneZiegel(g, spalte * BLOCK, zeile * BLOCK);
+                    Grafik.zeichneZiegel(g, spalte * BLOCK, zeile * BLOCK, landschaft);
                 }
             }
         }
@@ -170,6 +183,16 @@ public class Level {
         return kisten;
     }
 
+    /** Am Ende jeder Welt geht es in einer Arena weiter, zum Beispiel nach 1-4 in 1-arena. Sonst null. */
+    public String getArena() {
+        return name.endsWith("-4") ? name.charAt(0) + "-arena" : null;
+    }
+
+    /** Gundi ist in 2-3 von Anfang an dabei. In 2-2 zähmt man ihn erst nach dem Riesenwurm. */
+    public boolean istMitGundi() {
+        return name.equals("2-3");
+    }
+
     public String getName() {
         return name;
     }
@@ -178,7 +201,7 @@ public class Level {
         return landschaft;
     }
 
-    /** In 1-4 gibt es kein Tor, dort ist es null. */
+    /** In 1-4 und in den Arenen gibt es kein Tor, dort ist es null. */
     public Zieltor getZieltor() {
         return zieltor;
     }

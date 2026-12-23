@@ -28,7 +28,7 @@ public class EngelGrafik {
     }
 
     /** Jeder Flügel besteht aus leuchtenden Bändern, die sich langsam bewegen. */
-    private static void zeichneFluegel(GraphicsContext g, double zeit) {
+    static void zeichneFluegel(GraphicsContext g, double zeit) {
         g.setFill(Color.web("#fff0b8", 0.22));
         g.fillOval(-105, -235, 210, 210);
         for (int seite = -1; seite <= 1; seite += 2) {

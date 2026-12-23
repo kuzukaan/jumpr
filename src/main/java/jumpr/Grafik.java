@@ -3,6 +3,8 @@ package jumpr;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.ArcType;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
@@ -25,8 +27,35 @@ public class Grafik {
         g.fill();
     }
 
+    /** Ein Strich mit runden Enden durch alle Punkte: abwechselnd x und y. */
+    static void zeichneLinie(GraphicsContext g, Color farbe, double dicke, double... punkte) {
+        g.save();
+        g.setStroke(farbe);
+        g.setLineWidth(dicke);
+        g.setLineCap(StrokeLineCap.ROUND);
+        g.setLineJoin(StrokeLineJoin.ROUND);
+        g.beginPath();
+        g.moveTo(punkte[0], punkte[1]);
+        for (int i = 2; i < punkte.length; i += 2) {
+            g.lineTo(punkte[i], punkte[i + 1]);
+        }
+        g.stroke();
+        g.restore();
+    }
+
+    /** Verschiebt den Nullpunkt an die linke obere Ecke und spiegelt, wenn nötig. Danach braucht es restore(). */
+    static void beginne(GraphicsContext g, double x, double y, double breite, boolean nachRechts) {
+        g.save();
+        g.translate(nachRechts ? x : x + breite, y);
+        g.scale(nachRechts ? 1 : -1, 1);
+    }
+
     /** Ein Block aus Erde. Ist darüber frei, wächst oben Gras. In der Arena ist es ein glühendes Gitter. */
     public static void zeichneBlock(GraphicsContext g, double x, double y, boolean mitGras, Landschaft land) {
+        if (land.welt > 1) {
+            FallenGrafik.zeichneBlock(g, x, y, mitGras, land);
+            return;
+        }
         int b = Level.BLOCK;
         g.setFill(land.erde);
         g.fillRect(x, y, b, b);
@@ -96,7 +125,11 @@ public class Grafik {
     }
 
     /** Eine Plattform, 90 x 16 Pixel. Morsche Plattformen sind rot und haben Risse. */
-    public static void zeichnePlattform(GraphicsContext g, double x, double y, boolean morsch) {
+    public static void zeichnePlattform(GraphicsContext g, double x, double y, boolean morsch, Landschaft land) {
+        if (land.welt > 1) {
+            FallenGrafik.zeichnePlattform(g, x, y, morsch, land);
+            return;
+        }
         g.setFill(Color.web(morsch ? "#8c3a34" : "#8a5a34"));
         g.fillRoundRect(x, y, 90, 16, 8, 8);
         g.setFill(Color.web(morsch ? "#d9776a" : "#c98d55"));
@@ -111,7 +144,11 @@ public class Grafik {
     }
 
     /** Ein Ziegel, den eine große Figur zerstören kann. */
-    public static void zeichneZiegel(GraphicsContext g, double x, double y) {
+    public static void zeichneZiegel(GraphicsContext g, double x, double y, Landschaft land) {
+        if (land.welt > 1) {
+            FallenGrafik.zeichneZiegel(g, x, y, land);
+            return;
+        }
         g.setFill(Color.web("#e0b48c"));
         g.fillRect(x, y, 45, 45);
         g.setFill(Color.web("#c0583c"));
@@ -123,7 +160,11 @@ public class Grafik {
     }
 
     /** Drei Spitzen, y ist der Boden. */
-    public static void zeichneStacheln(GraphicsContext g, double x, double y) {
+    public static void zeichneStacheln(GraphicsContext g, double x, double y, Landschaft land) {
+        if (land.welt > 1) {
+            FallenGrafik.zeichneStacheln(g, x, y, land);
+            return;
+        }
         for (int i = 0; i < 3; i++) {
             double links = x + i * 15;
             g.setFill(Color.web("#8c95a3"));
@@ -133,7 +174,11 @@ public class Grafik {
         }
     }
 
-    public static void zeichneTrampolin(GraphicsContext g, double x, double y) {
+    public static void zeichneTrampolin(GraphicsContext g, double x, double y, Landschaft land) {
+        if (land.welt > 1) {
+            FallenGrafik.zeichneTrampolin(g, x, y, land);
+            return;
+        }
         g.setStroke(Color.web("#8c95a3"));
         g.setLineWidth(3);
         g.strokePolyline(new double[] {x + 10, x + 35, x + 10, x + 35},
@@ -194,17 +239,22 @@ public class Grafik {
         g.fillRoundRect(296, 92, 368 * anteil, 10, 8, 8);
     }
 
-    /** Was jemand in einer Szene sagt, mit seinem Namen darüber. */
-    public static void zeichneSprechblase(GraphicsContext g, String name, String text) {
-        zeichneFlaeche(g, Color.WHITE, 540, 190, 580, 190, 610, 225);
+    /** Was jemand in einer Szene sagt, mit seinem Namen darüber. Spricht die Figur, zeigt die Blase nach links. */
+    public static void zeichneSprechblase(GraphicsContext g, String name, String text, boolean links) {
+        if (links) {
+            zeichneFlaeche(g, Color.WHITE, 160, 190, 200, 190, 130, 225);
+        } else {
+            zeichneFlaeche(g, Color.WHITE, 540, 190, 580, 190, 610, 225);
+        }
         g.setFill(Color.WHITE);
         g.fillRoundRect(110, 105, 520, 92, 24, 24);
-        g.setFill(Color.web("#c9304a"));
+        g.setFill(Color.web(links ? "#2f6fb3" : "#c9304a"));
         g.setFont(Font.font("SansSerif", FontWeight.BOLD, 15));
         g.fillText(name, 134, 134);
         g.setFill(DUNKEL);
         g.setFont(Font.font("SansSerif", FontWeight.BOLD, 18));
-        g.fillText(text, 134, 166, 474);
+        // Steht im Text ein Zeilenumbruch, sind es zwei Zeilen
+        g.fillText(text, 134, text.contains("\n") ? 157 : 166, 474);
     }
 
     /** Ein kurzer Hinweis unten im Bild. */

@@ -11,6 +11,7 @@ public class ErgebnisScreen {
     private final Main main;
     private final int nr;
     private final Spiel spiel;
+    private boolean naechsteWelt;
 
     public ErgebnisScreen(Main main, int nr, Spiel spiel) {
         this.main = main;
@@ -21,9 +22,11 @@ public class ErgebnisScreen {
     public void zeige() {
         Spielstand stand = main.getStand();
         stand.trageEin(nr, spiel);
-        boolean letztes = nr == Level.NAMEN.length - 1;
+        // Nach dem vierten Level ist die ganze Welt geschafft
+        boolean letztes = nr % Level.LEVEL_PRO_WELT == Level.LEVEL_PRO_WELT - 1;
+        naechsteWelt = letztes && nr < Level.NAMEN.length - 1;
         if (letztes) {
-            // Die Welt ist geschafft, das zählt wie ein Spielende
+            // Das zählt für den Highscore wie ein Spielende
             stand.aktualisiereHighscore();
         }
         main.getSpeicher().speichere();
@@ -35,8 +38,8 @@ public class ErgebnisScreen {
         zeile(tabelle, 2, Texte.hole("ergebnis.gegner"), spiel.getBesiegte() + " × 100", spiel.getBesiegte() * 100);
         zeile(tabelle, 3, Texte.hole("ergebnis.gesamt"), "", spiel.gesamt());
 
-        Menue menue = new Menue(this::ausgewaehlt, "ergebnis.weiter", "ergebnis.nochmal");
-        String titel = letztes ? Texte.hole("ergebnis.welt")
+        Menue menue = new Menue(this::ausgewaehlt, naechsteWelt ? "ergebnis.naechste" : "ergebnis.weiter", "ergebnis.nochmal");
+        String titel = letztes ? Texte.hole("welt") + " " + Level.NAMEN[nr].charAt(0) + " " + Texte.hole("ergebnis.titel")
                 : "Level " + Level.NAMEN[nr] + " " + Texte.hole("ergebnis.titel");
         VBox karte = new VBox(18, Bausteine.text(titel, Stil.TITEL),
                 Bausteine.text(Bausteine.sterne(spiel.sterne()), Stil.STERNE), tabelle, menue);
@@ -53,7 +56,10 @@ public class ErgebnisScreen {
     }
 
     private void ausgewaehlt(int punkt) {
-        if (punkt == 0) {
+        if (punkt == 0 && naechsteWelt) {
+            // Inarius hat die Figur schon in die nächste Welt teleportiert
+            main.starteLevel(nr + 1);
+        } else if (punkt == 0) {
             main.zeigeWeltkarte();
         } else {
             main.starteLevel(nr);

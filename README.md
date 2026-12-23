@@ -7,14 +7,19 @@ Team TrojanHorses: Emanuel, Shervin, Daud und Kaan
 |---|---|---|
 | ![Menü](bilder/menue.png) | ![Weltkarte](bilder/weltkarte.png) | ![Level](bilder/level.png) |
 
+| Welt 2 | Welt 3 | Letzte Arena |
+|---|---|---|
+| ![Welt 2](bilder/welt2.png) | ![Welt 3](bilder/welt3.png) | ![Letzte Arena](bilder/arena3.png) |
+
 ## Funktionen
 
-- Eine Welt mit vier Leveln, jedes mit eigener Landschaft und Musik
-- Golems, Zyklopen, fliegende Augen und Höllenhunde
-- Kurze Szenen mit Paimon, dem Sohn vom Schlächter, und dem Engel Inarius
+- Drei Welten mit je vier Leveln, jedes mit eigener Landschaft und Musik
+- Neun verschiedene Monster und acht Bosse, jeder Zwischenboss mit eigener Musik
+- Eine Geschichte mit Gesprächen: von Paimon und Inarius bis zum Ende in 3-4
+- In Welt 2 reitet man auf dem Wolf Gundi, er spuckt Säure
 - Energydrink macht groß, der Stern gibt 15 Sekunden Superkraft
-- Stacheln, Trampoline, Ziegel, bewegte und morsche Plattformen
-- Endkampf gegen den Schlächter in seiner Arena, mit Bazooka oder Schwertern aus der Kiste
+- Stacheln, Trampoline, Ziegel, bewegte und morsche Plattformen, in jeder Welt anders gezeichnet
+- In jeder Welt ein Endkampf in einer Arena, mit Bazooka oder Schwertern aus der Kiste
 - Fünf Spielfiguren, drei Spielstände und Highscores
 - Sterne und Bestzeit für jedes Level
 - Pausemenü, Musik, Soundeffekte und Vollbild
@@ -51,15 +56,27 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 - **Bonusblock:** Wer klein ist, bekommt einen Energydrink und wird groß. Wer groß ist, bekommt einen Stern.
 - **Groß:** hält einen Treffer aus und zerstört Ziegel mit dem Kopf.
 - **Stern:** 15 Sekunden unverwundbar. Mit E schießt man blaue Energiewellen auf das nächste Monster, Gegner nehmen auch bei Berührung Schaden.
-- **1-4:** Zuerst kommt Paimon, der Sohn vom Schlächter (6 Leben). Danach teleportiert der Schlächter die Figur mit Feuer in seine Arena.
-- **Schlächter:** hat 20 Leben. Bei der Hälfte fallen zwei Kisten herunter, man darf eine nehmen. Nach dem Sieg erscheint Inarius mit ruhiger Musik und das Tor geht auf.
+- **Power-ups bleiben:** Größe und Waffe nimmt man ins nächste Level und in die nächste Welt mit.
+- **Welten:** Das erste Level jeder Welt ist immer offen. Die anderen öffnen sich nach dem Level davor.
+- **Arena:** Bei der Hälfte vom Leben fallen zwei Kisten herunter. Wer noch keine Waffe hat, darf eine nehmen.
+- **Gundi:** Nach dem Riesenwurm in 2-2 wird er gezähmt. Auf ihm läuft man schneller, Sprünge machen normalen Monstern doppelten Schaden. Nach 2-3 nimmt er Abschied.
+
+| Level | Boss | Leben |
+|---|---|---|
+| 1-4 | Paimon, danach in der Arena der Schlächter | 6 und 20 |
+| 2-2 | Riesenwurm, er kommt aus dem Sand | 8 |
+| 2-3 | Gundis Bruder, ein Wolfsmann | 8 |
+| 2-4 | Wüstenritter auf seinem zweiköpfigen Wurm, in der Arena bei der Pyramide | 18 |
+| 3-2 | Schwarzer Ritter | 9 |
+| 3-3 | Schwarzer Drache | 9 |
+| 3-4 | Satan, in der Arena unter dem Auge | 24 |
 
 | Angriff | Schaden |
 |---|---|
 | Draufspringen | 1 |
 | Schwerter | 2 |
-| Energiewelle (mit Stern) | 2, beim Schlächter und seinem Sohn 1 |
-| Bazooka | besiegt den Boss sofort |
+| Energiewelle (mit Stern) und Säure (mit Gundi) | 2, bei Bossen 1 |
+| Bazooka | besiegt Paimon und den Schlächter sofort, andere Bosse verlieren 3 oder 4 |
 
 ## Steuerung
 
@@ -68,7 +85,8 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 | Laufen | ← → oder A D |
 | Springen | Leertaste oder W |
 | Rennen | Shift |
-| Angreifen (mit Waffe oder Superkraft) | E |
+| Angreifen (mit Waffe, Superkraft oder Gundi) | E |
+| Welt wechseln auf der Karte | ↑ ↓ |
 | Pause | Esc |
 | Menü | ↑ ↓ und Enter, oder Maus |
 
@@ -86,8 +104,12 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 | `Ton` | Musik und Soundeffekte |
 | `Texte` | Texte auf Deutsch und Englisch |
 | `Grafik` | Zeichnet Blöcke, Gegenstände und Anzeigen aus einfachen Formen |
-| `Hintergrund`, `Landschaft` | Zeichnen Wiese, Wüste, Schnee, Hölle und Arena, `Landschaft` hat die Farben |
-| `FigurenGrafik`, `MonsterGrafik` | Zeichnen die Spielfiguren und die Monster |
+| `Hintergrund`, `HintergrundWueste`, `HintergrundBaum` | Zeichnen die Landschaften von Welt 1, 2 und 3 |
+| `Landschaft` | Die Farben für jedes Level |
+| `FallenGrafik` | Blöcke und Fallen von Welt 2 und 3 |
+| `FigurenGrafik`, `EngelGrafik` | Die Spielfiguren und Inarius |
+| `MonsterGrafik`, `WuestenGrafik`, `FinsterGrafik` | Die Monster und Bosse von Welt 1, 2 und 3 |
+| `EndeGrafik` | Die Bilder für das Ende |
 | `Stil` | Farben und Schriften der Menüs |
 
 **Spiel**
@@ -99,13 +121,14 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 | `Objekt` | Oberklasse: Position, Größe, Berührung |
 | `Figur` | Objekt mit Schwerkraft und Kollision |
 | `Spieler` | Die Spielfigur |
-| `Gegner` | Oberklasse für `Golem`, `Zyklop`, `Flieger` und `Boss` |
-| `Flieger` | Oberklasse für `Flugauge` und `Hoellenhund` |
-| `Boss`, `Sohn` | Der Schlächter und sein Sohn Paimon (`Sohn` erbt von `Boss`) |
-| `Szene` | Oberklasse für `SzenePaimon`, `SzeneFeuer` und `SzeneInarius` |
+| `Gegner` | Oberklasse für alle Monster und Bosse, zum Beispiel `Golem`, `Zyklop`, `Parasit` und `Spinne` |
+| `Flieger` | Oberklasse für fliegende Monster, zum Beispiel `Flugauge`, `Schlange` und `SchwarzerEngel` |
+| `Boss` | Der Schlächter, gleichzeitig die Oberklasse für alle anderen Bosse |
+| `Sohn`, `Riesenwurm`, `Wolfsmann`, `Weltenboss`, `Ritter`, `Drache`, `Satan` | Die anderen Bosse |
+| `Szene` | Oberklasse für alle Gespräche und Übergänge (`SzenePaimon`, `SzeneGundi`, `SzeneEnde` …) |
 | `Extra`, `Kiste` | Energydrink oder Stern, Kiste mit Waffe |
 | `Waffe` | Die Waffen und ihr Schaden |
-| `Geschoss` | Feuerball, Schleim, Rakete oder Energiewelle |
+| `Geschoss` | Alles, was fliegt: Feuerball, Rakete, Energiewelle, Säure und so weiter |
 | `Plattform`, `Fallplattform` | Bewegte und morsche Plattform |
 | `Muenze`, `Stacheln`, `Trampolin`, `Zieltor` | Objekte, die sich nicht bewegen |
 
@@ -127,7 +150,8 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 
 Die Level liegen als Textdateien in `src/main/resources/level`.
 Jedes Zeichen ist ein Feld, alle 12 Zeilen müssen gleich lang sein.
-Jedes Level braucht genau ein `S` und ein `Z`. Nur `1-4` hat kein `Z`, dort geht es in `arena.txt` weiter.
+Jedes Level braucht genau ein `S` und ein `Z`. Nur `1-4` und die Arenen haben kein `Z`.
+Nach `1-4`, `2-4` und `3-4` geht es in `1-arena`, `2-arena` und `3-arena` weiter.
 
 | Zeichen | Bedeutung |
 |---|---|
@@ -140,7 +164,11 @@ Jedes Level braucht genau ein `S` und ein `Z`. Nur `1-4` hat kein `Z`, dort geht
 | `A` | Fliegendes Auge, wirft Schleim |
 | `D` | Höllenhund |
 | `N` | Paimon, der Sohn vom Schlächter |
-| `X` | Boss |
+| `X` | Schlächter |
+| `M` `E` `C` | Parasit, Dämonenspinne, fliegende Schlange |
+| `R` `L` `U` | Riesenwurm, Wolfsmann, Wüstenritter |
+| `Q` `V` | Schwarzer Engel, Walküre |
+| `J` `Y` `6` | Schwarzer Ritter, Schwarzer Drache, Satan |
 | `1` `2` | Kiste mit Bazooka, Kiste mit Schwertern |
 | `B` | Bonusblock |
 | `W` | Ziegel |
@@ -150,6 +178,11 @@ Jedes Level braucht genau ein `S` und ein `Z`. Nur `1-4` hat kein `Z`, dort geht
 | `H` | Aufzug (fährt 4 Felder nach oben) |
 | `F` | Morsche Plattform, fällt nach dem Betreten |
 | `.` | Luft |
+
+## Gespräche ändern
+
+Die Sätze stehen in `texte_de.properties` und `texte_en.properties`, zum Beispiel `szene.2-1.1=Wüstenritter|Halt, du Made!`.
+Links steht, wer spricht. Mit `\n` beginnt eine neue Zeile. Die Nummern dürfen keine Lücke haben.
 
 ## Spielstände
 

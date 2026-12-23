@@ -7,7 +7,7 @@ import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
 
-/** Zeichnet die Landschaften. Hinten bewegt sich alles langsamer als vorne. */
+/** Zeichnet die Landschaften von Welt 1. Hinten bewegt sich alles langsamer als vorne. */
 public class Hintergrund {
 
     /** Hier beginnt in den Leveln der Boden. */
@@ -15,11 +15,25 @@ public class Hintergrund {
 
     /** Die Wiese als Hintergrund für alle Menüs. */
     public static Canvas erstelleFuerMenue() {
+        return erstelle(Landschaft.WIESE);
+    }
+
+    /** Unter dem Boden ist es dunkel, so sieht man die Abgründe gut. */
+    private static void zeichneAbgrund(GraphicsContext g, Landschaft land) {
+        Color dunkel = land.erdeDunkel.interpolate(Color.BLACK, 0.7);
+        for (int i = 0; i < 9; i++) {
+            g.setFill(dunkel.deriveColor(0, 1, 1, 0.5 + i * 0.05));
+            g.fillRect(0, 454 + i * 10, Main.BREITE, 10);
+        }
+    }
+
+    /** Ein stehendes Bild von einer Landschaft. */
+    public static Canvas erstelle(Landschaft land) {
         Canvas canvas = new Canvas(Main.BREITE, Main.HOEHE);
         GraphicsContext g = canvas.getGraphicsContext2D();
-        zeichne(g, Landschaft.WIESE, 0, 0);
+        zeichne(g, land, 0, 0);
         for (int x = 0; x < Main.BREITE; x += Level.BLOCK) {
-            Grafik.zeichneBlock(g, x, Main.HOEHE - Level.BLOCK, true, Landschaft.WIESE);
+            Grafik.zeichneBlock(g, x, Main.HOEHE - Level.BLOCK, true, land);
         }
         return canvas;
     }
@@ -29,6 +43,16 @@ public class Hintergrund {
         g.setFill(new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
                 new Stop(0, land.himmelOben), new Stop(1, land.himmelUnten)));
         g.fillRect(0, 0, Main.BREITE, Main.HOEHE);
+        if (land.welt == 2) {
+            HintergrundWueste.zeichne(g, land, kameraX, zeit);
+            zeichneAbgrund(g, land);
+            return;
+        }
+        if (land.welt == 3) {
+            HintergrundBaum.zeichne(g, land, kameraX, zeit);
+            zeichneAbgrund(g, land);
+            return;
+        }
         if (land == Landschaft.ARENA) {
             zeichneArena(g, land, kameraX, zeit);
             return;

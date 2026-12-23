@@ -5,12 +5,12 @@ import javafx.scene.canvas.GraphicsContext;
 /** Paimon, der Sohn vom Schlächter, fliegt auf seinem Höllenhund herein und beschimpft die Figur. */
 public class SzenePaimon extends Szene {
 
-    public SzenePaimon(String... texte) {
-        super(3.5, "sohn.name", texte);
+    public SzenePaimon(String schluessel) {
+        super(3.5, schluessel);
     }
 
     @Override
-    protected void zeichneFigur(GraphicsContext g, double spielerX) {
+    protected void zeichneBild(GraphicsContext g, double spielerX) {
         double x = 620;
         double y = -210 + Math.min(kommt(), geht()) * 400 + Math.sin(zeit * 3) * 8;
         g.save();

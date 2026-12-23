@@ -9,16 +9,9 @@ public class MonsterGrafik {
 
     private static final Color DUNKEL = Color.web("#2b2440");
 
-    /** Verschiebt den Nullpunkt an die linke obere Ecke und spiegelt, wenn nötig. */
-    private static void beginne(GraphicsContext g, double x, double y, double breite, boolean nachRechts) {
-        g.save();
-        g.translate(nachRechts ? x : x + breite, y);
-        g.scale(nachRechts ? 1 : -1, 1);
-    }
-
     /** Der Golem, 58 x 64 Pixel. Nach dem ersten Treffer hat er Risse. */
     public static void zeichneGolem(GraphicsContext g, double x, double y, boolean nachRechts, boolean kaputt) {
-        beginne(g, x, y, 58, nachRechts);
+        Grafik.beginne(g, x, y, 58, nachRechts);
         Color hell = Color.web("#a779d8");
         Color mittel = Color.web("#7d4fb3");
         Color dunkel = Color.web("#553180");
@@ -50,7 +43,7 @@ public class MonsterGrafik {
 
     /** Der Zyklop, 38 x 56 Pixel. Der Winkel bewegt sein Schwert: 0 ist oben, 90 ist vorne. */
     public static void zeichneZyklop(GraphicsContext g, double x, double y, boolean nachRechts, double winkel) {
-        beginne(g, x, y, 38, nachRechts);
+        Grafik.beginne(g, x, y, 38, nachRechts);
         Color hell = Color.web("#a9adb3");
         Color mittel = Color.web("#868b93");
         Color dunkel = Color.web("#61666f");
@@ -99,7 +92,7 @@ public class MonsterGrafik {
 
     /** Das fliegende Auge, 38 x 34 Pixel. Die Zeit bewegt die Flügel. */
     public static void zeichneFlugauge(GraphicsContext g, double x, double y, boolean nachRechts, double zeit) {
-        beginne(g, x, y, 38, nachRechts);
+        Grafik.beginne(g, x, y, 38, nachRechts);
         double schlag = Math.sin(zeit * 14) * 9;
         g.setFill(Color.web("#5b3a78"));
         g.fillPolygon(new double[] {8, -15, -9, -11, 8}, new double[] {12, 2 - schlag, 12, 20 - schlag / 2, 22}, 5);
@@ -121,7 +114,7 @@ public class MonsterGrafik {
     /** Der Endboss, 104 x 124 Pixel: ein massiger Dämon mit Schürze, Narben und Eisen. */
     public static void zeichneSchlaechter(GraphicsContext g, double x, double y, boolean nachRechts,
             boolean wuetend, boolean mundOffen) {
-        beginne(g, x, y, 104, nachRechts);
+        Grafik.beginne(g, x, y, 104, nachRechts);
         if (wuetend) {
             zeichneDaemon(g, Color.web("#d4483a"), Color.web("#b02a26"), Color.web("#701616"), mundOffen);
         } else {
@@ -132,7 +125,7 @@ public class MonsterGrafik {
 
     /** Sein Sohn, 68 x 81 Pixel: gleich gebaut, aber kleiner und orange. */
     public static void zeichneSohn(GraphicsContext g, double x, double y, boolean nachRechts) {
-        beginne(g, x, y, 68, nachRechts);
+        Grafik.beginne(g, x, y, 68, nachRechts);
         g.scale(0.65, 0.65);
         zeichneDaemon(g, Color.web("#e08a4a"), Color.web("#b9622d"), Color.web("#7a3a1a"), false);
         g.restore();
@@ -252,7 +245,7 @@ public class MonsterGrafik {
 
     /** Der Höllenhund, 58 x 38 Pixel. Die Zeit bewegt Flügel und Beine. */
     public static void zeichneHoellenhund(GraphicsContext g, double x, double y, boolean nachRechts, double zeit) {
-        beginne(g, x, y, 58, nachRechts);
+        Grafik.beginne(g, x, y, 58, nachRechts);
         Color fell = Color.web("#33232b");
         Color dunkel = Color.web("#1d1319");
         double weite = Math.sin(zeit * 8) * 6;
@@ -298,7 +291,7 @@ public class MonsterGrafik {
 
     /** Ein Feuerball, 26 x 20 Pixel. */
     public static void zeichneFeuerball(GraphicsContext g, double x, double y, boolean nachRechts) {
-        beginne(g, x, y, 26, nachRechts);
+        Grafik.beginne(g, x, y, 26, nachRechts);
         g.setFill(Color.web("#ff5a1f", 0.8));
         g.fillPolygon(new double[] {16, -16, 6, -10, 16}, new double[] {0, 5, 10, 16, 20}, 5);
         g.fillOval(4, 0, 22, 20);

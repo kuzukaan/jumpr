@@ -13,8 +13,8 @@ public class Fallplattform extends Plattform {
     /** Sekunden seit dem Betreten, 0 heißt unberührt. */
     private double zeitSeitBetreten = 0;
 
-    public Fallplattform(double x, double y) {
-        super(x, y, 0, 0);
+    public Fallplattform(double x, double y, Landschaft land) {
+        super(x, y, 0, 0, land);
         obenX = x;
         obenY = y;
     }
@@ -46,6 +46,6 @@ public class Fallplattform extends Plattform {
         // Vor dem Fallen wackelt sie
         boolean wackelt = zeitSeitBetreten > 0 && zeitSeitBetreten < HAELT;
         double versatz = wackelt ? Math.sin(zeitSeitBetreten * 60) * 2 : 0;
-        Grafik.zeichnePlattform(g, x + versatz, y, true);
+        Grafik.zeichnePlattform(g, x + versatz, y, true, land);
     }
 }

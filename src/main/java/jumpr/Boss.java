@@ -11,11 +11,17 @@ public class Boss extends Gegner {
     private final double lauftempo;
     private boolean nachRechts = false;
     private double zeitBisSprung = 3;
-    private double zeitBisFeuer = 2;
+    protected double zeitBisFeuer = 2;
+    /** Unterklassen können andere Werte setzen. */
+    protected double sprungkraft = 520;
+    protected double sprungPause = 3;
 
     public Boss(double x, double unten) {
         this(x, unten - 124, 104, 124, 20, 75);
     }
+
+    /** So viel verliert er höchstens bei einem Treffer. Gegen starke Bosse reicht eine Rakete nicht. */
+    protected int maxSchaden = 1000;
 
     protected Boss(double x, double y, double breite, double hoehe, int leben, double lauftempo) {
         super(x, y, breite, hoehe, 0, leben);
@@ -28,6 +34,11 @@ public class Boss extends Gegner {
         return "boss.name";
     }
 
+    /** Die eigene Musik im Kampf. Bei null spielt die Musik vom Level weiter. */
+    public String getMusik() {
+        return null;
+    }
+
     @Override
     public void bewege(Level level, Spieler spieler, double zeit) {
         falle(level, zeit);
@@ -37,18 +48,22 @@ public class Boss extends Gegner {
         }
 
         // Mit halbem Leben wird er wütend: schneller und mehr Feuer
-        double abstand = spieler.getX() + spieler.breite / 2 - (x + breite / 2);
-        if (Math.abs(abstand) > 8) {
-            nachRechts = abstand > 0;
-            bewegeX(Math.signum(abstand) * (istWuetend() ? lauftempo + 30 : lauftempo) * zeit, level);
-        }
+        laufeZu(spieler, istWuetend() ? lauftempo + 30 : lauftempo, level, zeit);
 
         zeitBisSprung -= zeit;
         if (zeitBisSprung <= 0 && aufBoden) {
-            tempoY = -520;
-            zeitBisSprung = 3;
+            tempoY = -sprungkraft;
+            zeitBisSprung = sprungPause;
         }
         zeitBisFeuer -= zeit;
+    }
+
+    protected void laufeZu(Spieler spieler, double tempo, Level level, double zeit) {
+        double abstand = spieler.getX() + spieler.breite / 2 - (x + breite / 2);
+        if (Math.abs(abstand) > 8) {
+            nachRechts = abstand > 0;
+            bewegeX(Math.signum(abstand) * tempo * zeit, level);
+        }
     }
 
     @Override
@@ -74,7 +89,7 @@ public class Boss extends Gegner {
 
     @Override
     public void wirdGetroffen(int schaden) {
-        super.wirdGetroffen(schaden);
+        super.wirdGetroffen(Math.min(schaden, maxSchaden));
         schutzZeit = 1;
     }
 

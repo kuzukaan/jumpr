@@ -20,13 +20,16 @@ import javafx.scene.text.TextAlignment;
 /** Screen S3: Level auswählen und starten. */
 public class Weltkarte {
 
-    // Positionen der vier Level auf der Karte
+    // Positionen der vier Level von einer Welt auf der Karte
     private static final double[] PUNKT_X = {180, 380, 580, 780};
     private static final double[] PUNKT_Y = {250, 310, 230, 290};
 
     private final Main main;
     private final Spielstand stand;
     private final Canvas karte = Hintergrund.erstelleFuerMenue();
+    private static final Landschaft[] LANDSCHAFTEN = {Landschaft.WIESE, Landschaft.SAND, Landschaft.WELTENBAUM};
+
+    private final Label titel = Bausteine.text("", Stil.TITEL_HELL);
     private final Label name = Bausteine.text("", Stil.UEBERSCHRIFT);
     private final Label info = Bausteine.text("", Stil.NORMAL);
     private int auswahl;
@@ -40,8 +43,15 @@ public class Weltkarte {
     public void zeige() {
         String werte = Texte.hole("leben") + " × " + stand.leben + "     "
                 + Texte.hole("muenzen") + " × " + stand.alleMuenzen();
-        HBox oben = new HBox(Bausteine.text(Texte.hole("karte.titel"), Stil.TITEL_HELL), abstand(),
-                Bausteine.text(werte, Stil.MARKE));
+        HBox oben = new HBox(10, titel, abstand());
+        // Für jede Welt ein Knopf, damit man sie direkt auswählen kann
+        for (int welt = 0; welt < LANDSCHAFTEN.length; welt++) {
+            int nr = welt;
+            Button knopf = Bausteine.knopf("karte.welt" + (welt + 1), () -> zeigeWelt(nr));
+            knopf.setFocusTraversable(false);
+            oben.getChildren().add(knopf);
+        }
+        oben.getChildren().add(Bausteine.text(werte, Stil.MARKE));
         oben.setAlignment(Pos.CENTER_LEFT);
 
         Button menue = Bausteine.knopf("hauptmenue", main::zeigeStartbildschirm);
@@ -68,9 +78,20 @@ public class Weltkarte {
 
     private void taste(KeyCode taste) {
         if (taste == KeyCode.LEFT && auswahl > 0) {
-            auswahl--;
-        } else if (taste == KeyCode.RIGHT && auswahl < stand.letztesLevel()) {
-            auswahl++;
+            // Gesperrte Level werden übersprungen
+            do {
+                auswahl--;
+            } while (!stand.istOffen(auswahl));
+        } else if (taste == KeyCode.RIGHT) {
+            int nr = auswahl + 1;
+            while (nr < Level.NAMEN.length && !stand.istOffen(nr)) {
+                nr++;
+            }
+            auswahl = nr < Level.NAMEN.length ? nr : auswahl;
+        } else if (taste == KeyCode.UP && welt() < LANDSCHAFTEN.length - 1) {
+            zeigeWelt(welt() + 1);
+        } else if (taste == KeyCode.DOWN && welt() > 0) {
+            zeigeWelt(welt() - 1);
         } else if (taste == KeyCode.ENTER) {
             starte();
             return;
@@ -81,11 +102,22 @@ public class Weltkarte {
         aktualisiere();
     }
 
+    /** Die Welt vom ausgewählten Level, gezählt ab 0. */
+    private int welt() {
+        return auswahl / Level.LEVEL_PRO_WELT;
+    }
+
+    private void zeigeWelt(int welt) {
+        auswahl = welt * Level.LEVEL_PRO_WELT;
+        aktualisiere();
+    }
+
     private void starte() {
         main.starteLevel(auswahl);
     }
 
     private void aktualisiere() {
+        titel.setText(Texte.hole("karte.welt" + (welt() + 1)));
         String level = Level.NAMEN[auswahl];
         int alle = new Level(level).getMuenzen().size();
         name.setText("Level " + level + " · " + Texte.hole("level." + level));
@@ -99,23 +131,28 @@ public class Weltkarte {
 
     private void zeichne() {
         GraphicsContext g = karte.getGraphicsContext2D();
-        Hintergrund.zeichne(g, Landschaft.WIESE, 0, 0);
+        Landschaft land = LANDSCHAFTEN[welt()];
+        Hintergrund.zeichne(g, land, 0, 0);
+        for (int x = 0; x < Main.BREITE; x += Level.BLOCK) {
+            Grafik.zeichneBlock(g, x, Main.HOEHE - Level.BLOCK, true, land);
+        }
 
         g.setStroke(Color.web("#fff6d6"));
         g.setLineWidth(8);
         g.strokePolyline(PUNKT_X, PUNKT_Y, PUNKT_X.length);
         g.setTextAlign(TextAlignment.CENTER);
-        for (int nr = 0; nr < PUNKT_X.length; nr++) {
-            zeichnePunkt(g, nr);
+        for (int i = 0; i < Level.LEVEL_PRO_WELT; i++) {
+            zeichnePunkt(g, welt() * Level.LEVEL_PRO_WELT + i);
         }
         g.setTextAlign(TextAlignment.LEFT);
-        FigurenGrafik.zeichneStehend(g, PUNKT_X[auswahl], PUNKT_Y[auswahl] - 38, 1.2, stand.figur);
+        FigurenGrafik.zeichneStehend(g, PUNKT_X[auswahl % Level.LEVEL_PRO_WELT],
+                PUNKT_Y[auswahl % Level.LEVEL_PRO_WELT] - 38, 1.2, stand.figur);
     }
 
     /** Gold ist geschafft, Rot ist offen, Grau ist gesperrt. */
     private void zeichnePunkt(GraphicsContext g, int nr) {
-        double x = PUNKT_X[nr];
-        double y = PUNKT_Y[nr];
+        double x = PUNKT_X[nr % Level.LEVEL_PRO_WELT];
+        double y = PUNKT_Y[nr % Level.LEVEL_PRO_WELT];
         String farbe = stand.istGeschafft(nr) ? "#ffc83d" : stand.istOffen(nr) ? "#e8405a" : "#9a93ad";
         g.setFill(Color.web("#2b2440"));
         g.fillOval(x - 38, y - 38, 76, 76);

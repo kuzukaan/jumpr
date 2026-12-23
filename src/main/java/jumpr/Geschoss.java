@@ -2,25 +2,32 @@ package jumpr;
 
 import javafx.scene.canvas.GraphicsContext;
 
-/** Fliegt geradeaus: Feuerball, Schleim, Rakete oder Energiewelle. */
+/** Alles, was geradeaus fliegt und etwas trifft, zum Beispiel Feuerball, Rakete oder Energiewelle. */
 public class Geschoss extends Objekt {
 
     public enum Art {
 
-        FEUERBALL(230, 26, 1),
-        SCHLEIM(190, 20, 1),
-        RAKETE(600, 26, Waffe.BAZOOKA.schaden),
+        FEUERBALL(230, 26, 1, true),
+        SCHLEIM(190, 20, 1, true),
+        SAND(210, 24, 1, true),
+        SCHATTEN(190, 22, 1, true),
+        LANZE(330, 54, 1, true),
+        RAKETE(600, 26, Waffe.BAZOOKA.schaden, false),
+        /** Die Säure von Gundi. */
+        SAEURE(480, 26, 2, false),
         /** Die blaue Welle aus den Händen, nur mit Superkraft. */
-        ENERGIEWELLE(520, 60, 2);
+        ENERGIEWELLE(520, 60, 2, false);
 
         private final double tempo;
         private final double breite;
         private final int schaden;
+        private final boolean vomGegner;
 
-        Art(double tempo, double breite, int schaden) {
+        Art(double tempo, double breite, int schaden, boolean vomGegner) {
             this.tempo = tempo;
             this.breite = breite;
             this.schaden = schaden;
+            this.vomGegner = vomGegner;
         }
     }
 
@@ -59,26 +66,28 @@ public class Geschoss extends Objekt {
     }
 
     public boolean istVomGegner() {
-        return art == Art.FEUERBALL || art == Art.SCHLEIM;
+        return art.vomGegner;
     }
 
-    public boolean istEnergiewelle() {
-        return art == Art.ENERGIEWELLE;
-    }
-
-    public int getSchaden() {
-        return art.schaden;
+    /** Ein Boss hält Energiewellen und Säure besser aus als andere Monster. */
+    public int getSchaden(Gegner gegner) {
+        boolean schwach = gegner instanceof Boss && art != Art.RAKETE;
+        return schwach ? 1 : art.schaden;
     }
 
     @Override
     public void zeichne(GraphicsContext g) {
         boolean nachRechts = tempoX > 0;
+        double winkel = Math.toDegrees(Math.atan2(tempoY, tempoX));
         switch (art) {
             case FEUERBALL -> MonsterGrafik.zeichneFeuerball(g, x, y, nachRechts);
             case SCHLEIM -> MonsterGrafik.zeichneSchleim(g, x, y);
+            case SAND -> WuestenGrafik.zeichneSandkugel(g, x, y);
+            case SCHATTEN -> FinsterGrafik.zeichneSchatten(g, x, y);
+            case LANZE -> WuestenGrafik.zeichneLanze(g, x + breite / 2, y + hoehe / 2, winkel);
+            case SAEURE -> WuestenGrafik.zeichneSaeure(g, x, y, nachRechts);
             case RAKETE -> FigurenGrafik.zeichneRakete(g, x, y, nachRechts);
-            case ENERGIEWELLE -> FigurenGrafik.zeichneEnergiewelle(g, x + breite / 2, y + hoehe / 2,
-                    Math.toDegrees(Math.atan2(tempoY, tempoX)));
+            case ENERGIEWELLE -> FigurenGrafik.zeichneEnergiewelle(g, x + breite / 2, y + hoehe / 2, winkel);
         }
     }
 }

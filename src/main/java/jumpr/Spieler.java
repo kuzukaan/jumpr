@@ -27,6 +27,8 @@ public class Spieler extends Figur {
     private double yVorher;
     private Plattform plattform;
     private Waffe waffe = Waffe.KEINE;
+    /** Reitet die Figur auf dem Wolf Gundi? */
+    private boolean reitet = false;
 
     public Spieler(double x, double y, int figur) {
         super(x, y, 30, KLEIN);
@@ -46,6 +48,9 @@ public class Spieler extends Figur {
         yVorher = y;
 
         double tempo = steuerung.rennen() ? RENNEN : LAUFEN;
+        if (reitet) {
+            tempo *= 1.15;
+        }
         if (steuerung.links()) {
             bewegeX(-tempo * zeit, level);
             nachRechts = false;
@@ -116,6 +121,14 @@ public class Spieler extends Figur {
         return true;
     }
 
+    /** Größe und Waffe aus dem Level davor bleiben erhalten. */
+    public void uebernimm(Spielstand stand, Level level) {
+        waffe = stand.waffe;
+        if (stand.gross) {
+            werdeGross(level);
+        }
+    }
+
     /** Der Energydrink macht groß. */
     public void werdeGross(Level level) {
         setzeGroesse(GROSS);
@@ -146,9 +159,9 @@ public class Spieler extends Figur {
         return true;
     }
 
-    /** Mit Superkraft braucht die Figur keine Waffe, sie schießt Energiewellen. */
+    /** Mit Superkraft schießt die Figur Energiewellen, auf Gundi spuckt der Wolf Säure. */
     public boolean istBewaffnet() {
-        return istSuper() || waffe != Waffe.KEINE;
+        return istSuper() || reitet || waffe != Waffe.KEINE;
     }
 
     /** Sind die Schwerter nah genug am Gegner und zeigen sie zu ihm? */
@@ -158,18 +171,31 @@ public class Spieler extends Figur {
                 && y < gegner.y + gegner.hoehe && y + hoehe > gegner.y;
     }
 
-    /** Die Energiewelle fliegt zum Ziel, ohne Ziel geradeaus. Die Rakete fliegt immer geradeaus. */
+    /** Die Energiewelle fliegt zum Ziel, ohne Ziel geradeaus. Rakete und Säure fliegen immer geradeaus. */
     public Geschoss erstelleGeschoss(Gegner ziel) {
         if (istSuper() && ziel != null) {
             return new Geschoss(x + breite / 2, y + hoehe * 0.45, ziel, Geschoss.Art.ENERGIEWELLE);
         }
-        Geschoss.Art art = istSuper() ? Geschoss.Art.ENERGIEWELLE : Geschoss.Art.RAKETE;
+        Geschoss.Art art = Geschoss.Art.SAEURE;
+        if (istSuper()) {
+            art = Geschoss.Art.ENERGIEWELLE;
+        } else if (waffe == Waffe.BAZOOKA && !reitet) {
+            art = Geschoss.Art.RAKETE;
+        }
         return new Geschoss(nachRechts ? x + breite : x, y + hoehe * 0.35, nachRechts, art);
     }
 
     /** Schaut die Figur in die Richtung vom Objekt? */
     public boolean schautZu(Objekt objekt) {
         return objekt.x + objekt.breite / 2 > x + breite / 2 == nachRechts;
+    }
+
+    public boolean reitet() {
+        return reitet;
+    }
+
+    public void setReitet(boolean reitet) {
+        this.reitet = reitet;
     }
 
     public boolean istGross() {
@@ -193,8 +219,14 @@ public class Spieler extends Figur {
         // Nach einem Treffer blinkt die Figur kurz
         if ((int) (schutzZeit * 10) % 2 == 0) {
             double schritt = aufBoden ? Math.sin(x / 9) : 0.8;
-            FigurenGrafik.zeichneSpieler(g, x + breite / 2, y + hoehe, hoehe / KLEIN, nachRechts, schritt,
-                    figur, superZeit, waffe, angriffZeit > ANGRIFF_PAUSE - 0.25);
+            boolean greiftAn = angriffZeit > ANGRIFF_PAUSE - 0.25;
+            // Auf Gundi sitzt die Figur höher und der Wolf verdeckt ihre Beine
+            double unten = reitet ? y + hoehe - 24 : y + hoehe;
+            FigurenGrafik.zeichneSpieler(g, x + breite / 2, unten, hoehe / KLEIN, nachRechts, reitet ? 0 : schritt,
+                    figur, superZeit, waffe, greiftAn);
+            if (reitet) {
+                WuestenGrafik.zeichneGundi(g, x + breite / 2, y + hoehe, nachRechts, schritt, greiftAn);
+            }
         }
     }
 }

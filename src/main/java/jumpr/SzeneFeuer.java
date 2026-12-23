@@ -12,12 +12,12 @@ public class SzeneFeuer extends Szene {
     private final boolean abreise;
 
     public SzeneFeuer(boolean abreise) {
-        super(abreise ? 2 : 0.8, "boss.name", "");
+        super(abreise ? 2 : 0.8);
         this.abreise = abreise;
     }
 
     @Override
-    protected void zeichneFigur(GraphicsContext g, double spielerX) {
+    protected void zeichneBild(GraphicsContext g, double spielerX) {
         if (!abreise) {
             zeichneFeuerwand(g, 1 - zeit / dauer);
             return;
@@ -25,12 +25,12 @@ public class SzeneFeuer extends Szene {
         // Zuerst eine Feuersäule mit dem Schlächter, dann eine um die Figur, dann brennt das ganze Bild
         double x = spielerX < 550 ? spielerX + 110 : spielerX - 190;
         double hoehe = Math.min(1, zeit / 0.4);
-        zeichneSaeule(g, x + 52, 95, 260 * hoehe);
+        zeichneSaeule(g, x + 52, 95, 260 * hoehe, zeit);
         if (hoehe == 1) {
             MonsterGrafik.zeichneSchlaechter(g, x, BODEN - 124, x < spielerX, true, true);
         }
         if (zeit > 0.6) {
-            zeichneSaeule(g, spielerX + 17, 48, 190 * Math.min(1, (zeit - 0.6) / 0.4));
+            zeichneSaeule(g, spielerX + 17, 48, 190 * Math.min(1, (zeit - 0.6) / 0.4), zeit);
         }
         if (zeit > 1) {
             zeichneFeuerwand(g, zeit - 1);
@@ -38,7 +38,7 @@ public class SzeneFeuer extends Szene {
     }
 
     /** Drei Flammen übereinander: außen rot, innen gelb. */
-    private void zeichneSaeule(GraphicsContext g, double mitte, double breite, double hoehe) {
+    static void zeichneSaeule(GraphicsContext g, double mitte, double breite, double hoehe, double zeit) {
         String[] farben = {"#d9340f", "#ff7a1a", "#ffd23f"};
         for (int i = 0; i < farben.length; i++) {
             double b = breite * (1 - i * 0.28);
