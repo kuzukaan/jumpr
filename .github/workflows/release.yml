@@ -1,0 +1,23 @@
+name: Release
+
+# Baut target/jumpr.jar und stellt sie als Download bereit, sobald ein Tag wie v1.0 gepusht wird
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: ./mvnw -B package -Pjar
+      - run: gh release create "$GITHUB_REF_NAME" target/jumpr.jar --title "Jumpr $GITHUB_REF_NAME" --notes "Java 21 oder neuer installieren, dann starten mit - java -jar jumpr.jar"
+        env:
+          GH_TOKEN: ${{ github.token }}
