@@ -1,9 +1,11 @@
 name: Release
 
-# Baut target/jumpr.jar und stellt sie als Download bereit, sobald ein Tag wie v1.0 gepusht wird
+# Baut jumpr.jar und hängt sie an, sobald auf GitHub ein Release veröffentlicht wird.
+# Von Hand gestartet, wird nur geprüft, ob der Bau klappt.
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -18,6 +20,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: ./mvnw -B package -Pjar
-      - run: gh release create "$GITHUB_REF_NAME" target/jumpr.jar --title "Jumpr $GITHUB_REF_NAME" --notes "Java 21 oder neuer installieren, dann starten mit - java -jar jumpr.jar"
+      - if: github.event_name == 'release'
+        run: gh release upload "$TAG" target/jumpr.jar --clobber
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
