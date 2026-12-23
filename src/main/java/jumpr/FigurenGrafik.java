@@ -482,6 +482,8 @@ public class FigurenGrafik {
         } else if (waffe == Waffe.SCHWERTER) {
             zeichneSchwert(g, 11, -17, greiftAn ? 85 : 25);
             zeichneSchwert(g, 7, -15, greiftAn ? 55 : -5);
+        } else if (waffe == Waffe.GOETTERSCHWERT) {
+            zeichneGoetterschwert(g, 11, -17, greiftAn ? 88 : 22);
         }
     }
 
@@ -518,6 +520,46 @@ public class FigurenGrafik {
         g.setFill(Color.web("#d9a520"));
         g.fillRoundRect(-5, -5, 11, 2.6, 2, 2);
         g.fillRoundRect(-1.3, -3, 3, 8, 2, 2);
+        g.restore();
+    }
+
+    /** Das Götterschwert: außen weiß, innen blau. Der Nullpunkt ist der Griff, Winkel 0 zeigt nach oben. */
+    private static void zeichneGoetterschwert(GraphicsContext g, double x, double y, double winkel) {
+        g.save();
+        g.translate(x, y);
+        g.rotate(winkel);
+        // Blauer Schein um die Klinge
+        Grafik.zeichneFlaeche(g, Color.web("#6cc8ff", 0.3), -12, -8, -18, -30, -15, -72, 0, -100, 15, -72, 18, -30, 12, -8);
+        // Weiße Klinge mit Zacken, die rechte Seite liegt im Schatten
+        Grafik.zeichneFlaeche(g, Color.WHITE, 0, -8, -6, -10, -15, -19, -7.5, -24, -7, -34, -11, -40, -8.5, -44, -10.5, -70, 0, -90);
+        Grafik.zeichneFlaeche(g, Color.web("#ccd8ea"), 0, -8, 6, -10, 15, -19, 7.5, -24, 7, -34, 11, -40, 8.5, -44, 10.5, -70, 0, -90);
+        // Blaues Inneres, oben heller
+        Grafik.zeichneFlaeche(g, Color.web("#1f6fe0"), -4, -14, 4, -14, 4.6, -68, 0, -77, -4.6, -68);
+        Grafik.zeichneFlaeche(g, Color.web("#5cc4ff"), -4, -14, 0, -14, 0, -77, -4.6, -68);
+        Grafik.zeichneFlaeche(g, Color.web("#dff6ff"), -3, -64, 3, -64, 0, -76);
+        // Dunkler Griff mit gebogener Parierstange und blauen Steinen
+        Color dunkel = Color.web("#2b2e3a");
+        Grafik.zeichneFlaeche(g, dunkel, 0, -4, -9, -4, -16, -9, -15, -16, -9, -10, 0, -12, 9, -10, 15, -16, 16, -9, 9, -4);
+        Grafik.zeichneLinie(g, dunkel, 4, 0, -5, 0, 9);
+        g.setFill(dunkel);
+        g.fillOval(-4, 8, 8, 8);
+        g.setFill(Color.web("#5cc4ff"));
+        g.fillOval(-2.2, 9.8, 4.4, 4.4);
+        Grafik.zeichneFlaeche(g, Color.web("#5cc4ff"), 0, -12, 3, -8, 0, -4, -3, -8);
+        g.restore();
+    }
+
+    /** Das Götterschwert fällt mit der Spitze nach unten vom Himmel. */
+    public static void zeichneFallendesSchwert(GraphicsContext g, double mitte, double unten) {
+        // Lichtstrahl bis zum Himmel
+        g.setFill(Color.web("#bfe6ff", 0.25));
+        g.fillRect(mitte - 42, unten - 700, 84, 700);
+        g.setFill(Color.web("#ffffff", 0.35));
+        g.fillRect(mitte - 20, unten - 700, 40, 700);
+        g.save();
+        g.translate(mitte, unten);
+        g.scale(1.6, 1.6);
+        zeichneGoetterschwert(g, 0, -84, 180);
         g.restore();
     }
 

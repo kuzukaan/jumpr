@@ -84,6 +84,7 @@ public class Level {
             case 'T' -> trampoline.add(new Trampolin(x, unten, landschaft));
             case '1' -> kisten.add(new Kiste(x, Waffe.BAZOOKA));
             case '2' -> kisten.add(new Kiste(x, Waffe.SCHWERTER));
+            case '3' -> kisten.add(new Kiste(x, Waffe.GOETTERSCHWERT));
             case 'Z' -> zieltor = new Zieltor(x, unten - 120);
             case 'S' -> {
                 startX = x;

@@ -13,7 +13,8 @@ public class Satan extends Boss {
 
     public Satan(double x, double unten) {
         super(x, unten - 126, 84, 126, 24, 80);
-        maxSchaden = 4;
+        // Das Götterschwert ist die stärkste Waffe gegen ihn
+        maxSchaden = Waffe.GOETTERSCHWERT.schaden;
         sprungkraft = 560;
     }
 

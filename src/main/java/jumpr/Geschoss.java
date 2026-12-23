@@ -71,6 +71,10 @@ public class Geschoss extends Objekt {
 
     /** Ein Boss hält Energiewellen und Säure besser aus als andere Monster. */
     public int getSchaden(Gegner gegner) {
+        if (gegner instanceof Satan && art == Art.RAKETE) {
+            // Gegen Satan ist die Bazooka schwächer als das Götterschwert
+            return 3;
+        }
         boolean schwach = gegner instanceof Boss && art != Art.RAKETE;
         return schwach ? 1 : art.schaden;
     }

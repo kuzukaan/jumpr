@@ -3,8 +3,6 @@ package jumpr;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.ArcType;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 /** Zeichnet die Monster und Bosse aus Welt 3. */
 public class FinsterGrafik {
@@ -302,14 +300,7 @@ public class FinsterGrafik {
             Grafik.zeichneLinie(g, glut, 3.4, -b, y, 0, y + 5, b, y);
             Grafik.zeichneLinie(g, Color.web("#ffe08a"), 1.2, -b + 2, y, 0, y + 4, b - 2, y);
         }
-        Grafik.zeichneFlaeche(g, Color.web("#d2583a"), -17, -99, 17, -99, 13, -86, -13, -86);
-        // Das Tattoo auf der Brust
-        g.save();
-        g.scale(nachRechts ? 1 : -1, 1);
-        g.setFont(Font.font("SansSerif", FontWeight.BOLD, 12));
-        g.setFill(Color.web("#14060a"));
-        g.fillText("666", -12.5, -88);
-        g.restore();
+        Grafik.zeichneFlaeche(g, lava, 0, -100, 5, -94, 0, -88, -5, -94);
         // Arme mit Klingen, an den Schultern Mäuler voller Glut
         for (int seite = -1; seite <= 1; seite += 2) {
             Grafik.zeichneLinie(g, seite < 0 ? dunkel : haut, 12, seite * 31, -98, seite * 45, -78, seite * 56, -86 - arm);

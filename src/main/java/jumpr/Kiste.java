@@ -2,13 +2,14 @@ package jumpr;
 
 import javafx.scene.canvas.GraphicsContext;
 
-/** Eine Kiste mit einer Waffe. Sie fällt von oben ins Bosslevel. */
+/** Eine Waffe, die im Bosskampf von oben fällt: in einer Kiste oder als Götterschwert ohne Kiste. */
 public class Kiste extends Figur {
 
     private final Waffe waffe;
 
     public Kiste(double x, Waffe waffe) {
-        super(x, 0, 42, 42);
+        // Das Götterschwert ist viel größer als eine Kiste und beginnt über dem Bild
+        super(x, waffe == Waffe.GOETTERSCHWERT ? -190 : 0, 42, waffe == Waffe.GOETTERSCHWERT ? 160 : 42);
         this.waffe = waffe;
     }
 
@@ -22,6 +23,10 @@ public class Kiste extends Figur {
 
     @Override
     public void zeichne(GraphicsContext g) {
-        FigurenGrafik.zeichneKiste(g, x, y, waffe);
+        if (waffe == Waffe.GOETTERSCHWERT) {
+            FigurenGrafik.zeichneFallendesSchwert(g, x + breite / 2, y + hoehe);
+        } else {
+            FigurenGrafik.zeichneKiste(g, x, y, waffe);
+        }
     }
 }

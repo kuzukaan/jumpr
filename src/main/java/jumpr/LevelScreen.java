@@ -244,7 +244,7 @@ public class LevelScreen {
         if (szene != null) {
             szene.zeichne(g, spiel.getSpieler().getX() - kameraX);
         } else if (spiel.sindKistenDa()) {
-            Grafik.zeichneHinweis(g, Texte.hole("waffe.waehlen"));
+            Grafik.zeichneHinweis(g, Texte.hole(spiel.gibtEsGoetterschwert() ? "waffe.schwert" : "waffe.waehlen"));
         } else if (spiel.getSpieler().istBewaffnet()) {
             boolean gundi = spiel.getSpieler().reitet() && !spiel.getSpieler().istSuper();
             Grafik.zeichneHinweis(g, Texte.hole(gundi ? "gundi.hinweis" : "waffe.hinweis"));

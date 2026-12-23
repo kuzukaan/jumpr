@@ -164,10 +164,10 @@ public class Spieler extends Figur {
         return istSuper() || reitet || waffe != Waffe.KEINE;
     }
 
-    /** Sind die Schwerter nah genug am Gegner und zeigen sie zu ihm? */
+    /** Ist das Schwert nah genug am Gegner und zeigt es zu ihm? */
     public boolean erreicht(Gegner gegner) {
         double abstand = nachRechts ? gegner.x - (x + breite) : x - (gegner.x + gegner.breite);
-        return abstand < 60 && abstand > -gegner.breite - breite
+        return abstand < waffe.reichweite && abstand > -gegner.breite - breite
                 && y < gegner.y + gegner.hoehe && y + hoehe > gegner.y;
     }
 

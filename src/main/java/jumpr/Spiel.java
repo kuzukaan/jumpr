@@ -11,6 +11,8 @@ public class Spiel {
     public enum Status { LAEUFT, BOSS_BESIEGT, ZUR_ARENA, GEWONNEN, VERLOREN }
 
     public static final int ZEITLIMIT = 300;
+    /** Nach so vielen Sekunden fällt das Götterschwert. */
+    private static final double SCHWERT_NACH = 4;
     private static final int ZEIT_FUER_STERN = 150;
 
     private Level level;
@@ -20,6 +22,8 @@ public class Spiel {
     private final List<Geschoss> geschosse = new ArrayList<>();
     private final int alleMuenzen;
     private Status status = Status.LAEUFT;
+    /** Sekunden seit dem Anfang vom Level oder von der Arena. */
+    private double kampfzeit = 0;
     private double restzeit = ZEITLIMIT;
     private int muenzen = 0;
     private int besiegte = 0;
@@ -37,6 +41,7 @@ public class Spiel {
 
     private void beginneLevel() {
         mitBoss = getBoss() != null;
+        kampfzeit = 0;
         status = Status.LAEUFT;
         if (level.getZieltor() != null) {
             // Das Tor ist zu, solange ein Boss lebt
@@ -157,7 +162,7 @@ public class Spiel {
         if (!spieler.greiftAn(steuerung)) {
             return;
         }
-        if (spieler.istSuper() || spieler.reitet() || spieler.getWaffe() != Waffe.SCHWERTER) {
+        if (spieler.istSuper() || spieler.reitet() || !spieler.getWaffe().istSchwert()) {
             geschosse.add(spieler.erstelleGeschoss(sucheZiel()));
             String saeureOderRakete = spieler.reitet() ? "saeure" : "rakete";
             ton.spiele(spieler.istSuper() ? "welle" : saeureOderRakete);
@@ -165,7 +170,7 @@ public class Spiel {
             ton.spiele("schwert");
             for (Gegner gegner : level.getGegner()) {
                 if (gegner.istAktiv() && spieler.erreicht(gegner)) {
-                    triff(gegner, Waffe.SCHWERTER.schaden);
+                    triff(gegner, spieler.getWaffe().schaden);
                 }
             }
         }
@@ -211,8 +216,8 @@ public class Spiel {
         }
     }
 
-    /** Hat der Boss nur noch das halbe Leben, fallen die Kisten herunter, man darf nur eine nehmen. */
     private void pruefeKisten(double zeit) {
+        kampfzeit += zeit;
         if (!sindKistenDa()) {
             return;
         }
@@ -225,10 +230,24 @@ public class Spiel {
         }
     }
 
+    /**
+     * Hat der Boss nur noch das halbe Leben, fallen die Kisten herunter, man darf nur eine nehmen.
+     * Das Götterschwert kommt schon am Anfang vom Kampf und ersetzt jede andere Waffe.
+     */
     public boolean sindKistenDa() {
         Boss boss = getBoss();
-        return boss != null && boss.istWuetend() && !level.getKisten().isEmpty()
-                && spieler.getWaffe() == Waffe.KEINE;
+        if (boss == null || level.getKisten().isEmpty()) {
+            return false;
+        }
+        if (gibtEsGoetterschwert()) {
+            return kampfzeit > SCHWERT_NACH && spieler.getWaffe() != Waffe.GOETTERSCHWERT;
+        }
+        return boss.istWuetend() && spieler.getWaffe() == Waffe.KEINE;
+    }
+
+    /** Nur in der Arena von Satan fällt das Götterschwert vom Himmel. */
+    public boolean gibtEsGoetterschwert() {
+        return !level.getKisten().isEmpty() && level.getKisten().get(0).getWaffe() == Waffe.GOETTERSCHWERT;
     }
 
     private void pruefeGeschosse(double zeit) {
