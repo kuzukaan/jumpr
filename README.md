@@ -112,7 +112,9 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 | `Hintergrund`, `HintergrundWueste`, `HintergrundBaum` | Zeichnen die Landschaften von Welt 1, 2 und 3 |
 | `Landschaft` | Die Farben für jedes Level |
 | `FallenGrafik` | Blöcke und Fallen von Welt 2 und 3 |
-| `FigurenGrafik`, `EngelGrafik` | Die Spielfiguren und Inarius |
+| `HeldenGrafik`, `Pose` | Die fünf Spielfiguren und ihre Haltung |
+| `Pinsel` | Werkzeuge für runde Formen mit Licht und Schatten |
+| `FigurenGrafik`, `EngelGrafik` | Aura, Waffen und Inarius |
 | `MonsterGrafik`, `WuestenGrafik`, `FinsterGrafik` | Die Monster und Bosse von Welt 1, 2 und 3 |
 | `EndeGrafik` | Die Bilder für das Ende |
 | `Stil` | Farben und Schriften der Menüs |

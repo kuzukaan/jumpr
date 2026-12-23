@@ -21,6 +21,7 @@ public class Spieler extends Figur {
 
     private final int figur;
     private boolean nachRechts = true;
+    private boolean laeuft = false;
     private double superZeit = 0;
     private double schutzZeit = 0;
     private double angriffZeit = 0;
@@ -34,6 +35,8 @@ public class Spieler extends Figur {
         super(x, y, 30, KLEIN);
         this.figur = figur;
         this.yVorher = y;
+        // Am Anfang steht die Figur auf dem Boden
+        aufBoden = true;
     }
 
     /** Ein Schritt im Spiel. Gibt true zurück, wenn die Figur gerade abspringt. */
@@ -51,6 +54,7 @@ public class Spieler extends Figur {
         if (reitet) {
             tempo *= 1.15;
         }
+        laeuft = steuerung.links() || steuerung.rechts();
         if (steuerung.links()) {
             bewegeX(-tempo * zeit, level);
             nachRechts = false;
@@ -222,14 +226,17 @@ public class Spieler extends Figur {
         if ((int) (schutzZeit * 10) % 2 == 0) {
             double schritt = aufBoden ? Math.sin(x / 9) : 0.8;
             boolean greiftAn = angriffZeit > ANGRIFF_PAUSE - 0.25;
+            // Wer steht oder reitet, hält die Beine still
+            Pose pose = new Pose(laeuft && aufBoden && !reitet ? schritt : 0, !aufBoden && !reitet, greiftAn);
             // Auf Gundi sitzt die Figur höher und der Wolf verdeckt ihre Beine
             double unten = reitet ? y + hoehe - 24 : y + hoehe;
-            FigurenGrafik.zeichneSpieler(g, x + breite / 2, unten, hoehe / KLEIN, nachRechts, reitet ? 0 : schritt,
-                    figur, superZeit, reitet ? Waffe.KEINE : waffe, greiftAn);
+            FigurenGrafik.zeichneSpieler(g, x + breite / 2, unten, hoehe / KLEIN, nachRechts, figur,
+                    superZeit, reitet ? Waffe.KEINE : waffe, pose);
             if (reitet) {
                 WuestenGrafik.zeichneGundi(g, x + breite / 2, y + hoehe, nachRechts, schritt, greiftAn);
                 if (!istSuper()) {
-                    FigurenGrafik.zeichneWaffeVorne(g, x + breite / 2, unten, hoehe / KLEIN, nachRechts, waffe, greiftAn);
+                    FigurenGrafik.zeichneWaffeVorne(g, x + breite / 2, unten, hoehe / KLEIN, nachRechts, figur,
+                            waffe, greiftAn);
                 }
             }
         }

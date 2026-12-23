@@ -39,11 +39,13 @@ public class EndeGrafik {
         g.scale(1.5 * gott, 1.5 * gott);
         EngelGrafik.zeichneFluegel(g, zeit);
         g.restore();
-        FigurenGrafik.zeichneSpieler(g, mitte, unten, 3, true, 0, figur, gott < 1 ? 10 + zeit : 0, Waffe.KEINE, false);
+        if (gott < 1) {
+            FigurenGrafik.zeichneSpieler(g, mitte, unten, 3, true, figur, 10 + zeit, Waffe.KEINE, Pose.STEHT);
+        }
         g.save();
         g.setGlobalAlpha(gott);
         g.translate(mitte, unten);
-        g.scale(3, 3);
+        g.scale(3.4, 2.5);
         double w = Math.sin(zeit * 2) * 2;
         // Langes weißes Gewand mit goldenem Rand
         Grafik.zeichneFlaeche(g, Color.web("#fdfaf0"), -8, -35, 8, -35, 9, -20, 15 + w, 3, 6 + w, 0, w, 4, -7 + w, 0, -15 + w, 4, -9, -20);
@@ -59,6 +61,14 @@ public class EndeGrafik {
             g.setFill(Color.WHITE);
             g.fillOval(seite * 25 - 3, -42, 6, 6);
         }
+        g.restore();
+        if (gott >= 1) {
+            FigurenGrafik.zeichneNurKopf(g, mitte, unten, 3, figur);
+        }
+        g.save();
+        g.setGlobalAlpha(gott);
+        g.translate(mitte, unten);
+        g.scale(3, 3);
         // Krone und Heiligenschein über dem Kopf
         g.setStroke(GOLD);
         g.setLineWidth(2);
