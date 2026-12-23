@@ -243,8 +243,13 @@ public class LevelScreen {
         }
         if (szene != null) {
             szene.zeichne(g, spiel.getSpieler().getX() - kameraX);
-        } else if (spiel.sindKistenDa()) {
-            Grafik.zeichneHinweis(g, Texte.hole(spiel.gibtEsGoetterschwert() ? "waffe.schwert" : "waffe.waehlen"));
+        } else if (spiel.getAngebot() != Waffe.KEINE) {
+            Grafik.zeichneHinweis(g, Texte.hole(switch (spiel.getAngebot()) {
+                case GOETTERSCHWERT -> "waffe.schwert";
+                case REVOLVER -> "waffe.revolver";
+                case SAMURAISCHWERT -> "waffe.samurai";
+                default -> "waffe.waehlen";
+            }));
         } else if (spiel.getSpieler().istBewaffnet()) {
             boolean gundi = spiel.getSpieler().reitet() && !spiel.getSpieler().istSuper();
             Grafik.zeichneHinweis(g, Texte.hole(gundi ? "gundi.hinweis" : "waffe.hinweis"));

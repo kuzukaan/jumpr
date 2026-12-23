@@ -9,7 +9,7 @@ public class Wolfsmann extends Boss {
 
     public Wolfsmann(double x, double unten) {
         super(x, unten - 96, 62, 96, 8, 135);
-        maxSchaden = 3;
+        maxSchaden = 4;
         sprungkraft = 640;
         sprungPause = 1.9;
     }

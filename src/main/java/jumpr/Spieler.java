@@ -171,7 +171,7 @@ public class Spieler extends Figur {
                 && y < gegner.y + gegner.hoehe && y + hoehe > gegner.y;
     }
 
-    /** Die Energiewelle fliegt zum Ziel, ohne Ziel geradeaus. Rakete und Säure fliegen immer geradeaus. */
+    /** Die Energiewelle fliegt zum Ziel, ohne Ziel geradeaus. Rakete, Kugel und Säure fliegen immer geradeaus. */
     public Geschoss erstelleGeschoss(Gegner ziel) {
         if (istSuper() && ziel != null) {
             return new Geschoss(x + breite / 2, y + hoehe * 0.45, ziel, Geschoss.Art.ENERGIEWELLE);
@@ -181,6 +181,8 @@ public class Spieler extends Figur {
             art = Geschoss.Art.ENERGIEWELLE;
         } else if (waffe == Waffe.BAZOOKA && !reitet) {
             art = Geschoss.Art.RAKETE;
+        } else if (waffe == Waffe.REVOLVER && !reitet) {
+            art = Geschoss.Art.KUGEL;
         }
         return new Geschoss(nachRechts ? x + breite : x, y + hoehe * 0.35, nachRechts, art);
     }
@@ -223,9 +225,12 @@ public class Spieler extends Figur {
             // Auf Gundi sitzt die Figur höher und der Wolf verdeckt ihre Beine
             double unten = reitet ? y + hoehe - 24 : y + hoehe;
             FigurenGrafik.zeichneSpieler(g, x + breite / 2, unten, hoehe / KLEIN, nachRechts, reitet ? 0 : schritt,
-                    figur, superZeit, waffe, greiftAn);
+                    figur, superZeit, reitet ? Waffe.KEINE : waffe, greiftAn);
             if (reitet) {
                 WuestenGrafik.zeichneGundi(g, x + breite / 2, y + hoehe, nachRechts, schritt, greiftAn);
+                if (!istSuper()) {
+                    FigurenGrafik.zeichneWaffeVorne(g, x + breite / 2, unten, hoehe / KLEIN, nachRechts, waffe, greiftAn);
+                }
             }
         }
     }

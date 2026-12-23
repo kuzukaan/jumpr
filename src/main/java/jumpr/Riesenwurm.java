@@ -6,9 +6,9 @@ import javafx.scene.canvas.GraphicsContext;
 public class Riesenwurm extends Boss {
 
     // Ablauf in Sekunden: Der Boden bebt, dann kommt er heraus, dann geht er wieder
-    private static final double BEBEN = 1;
-    private static final double OBEN_BIS = 4.6;
-    private static final double RUNDE = 5.8;
+    private static final double BEBEN = 1.6;
+    private static final double OBEN_BIS = 5.2;
+    private static final double RUNDE = 6.4;
 
     private final double heimX;
     private final double boden;
@@ -18,7 +18,7 @@ public class Riesenwurm extends Boss {
 
     public Riesenwurm(double x, double unten) {
         super(x, unten, 84, 118, 8, 0);
-        maxSchaden = 3;
+        maxSchaden = 4;
         heimX = x;
         boden = unten;
     }
@@ -63,7 +63,7 @@ public class Riesenwurm extends Boss {
         if (zeitBisFeuer > 0 || draussen < 1) {
             return null;
         }
-        zeitBisFeuer = 1.5;
+        zeitBisFeuer = 2.2;
         double maul = spieler.x > x + breite / 2 ? x + breite + 10 : x - 10;
         return new Geschoss(maul, y + 45, spieler, Geschoss.Art.SAND);
     }

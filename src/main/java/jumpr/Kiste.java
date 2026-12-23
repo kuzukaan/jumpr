@@ -2,15 +2,26 @@ package jumpr;
 
 import javafx.scene.canvas.GraphicsContext;
 
-/** Eine Waffe, die im Bosskampf von oben fällt: in einer Kiste oder als Götterschwert ohne Kiste. */
+/** Eine Waffe, die im Bosskampf von oben fällt: in einer Kiste oder ohne Kiste. */
 public class Kiste extends Figur {
 
     private final Waffe waffe;
 
     public Kiste(double x, Waffe waffe) {
-        // Das Götterschwert ist viel größer als eine Kiste und beginnt über dem Bild
-        super(x, waffe == Waffe.GOETTERSCHWERT ? -190 : 0, 42, waffe == Waffe.GOETTERSCHWERT ? 160 : 42);
+        super(x, 0, 42, hoeheVon(waffe));
         this.waffe = waffe;
+        if (waffe.istSchwert() && waffe != Waffe.SCHWERTER) {
+            // Große Schwerter beginnen über dem Bild
+            y = -hoehe - 30;
+        }
+    }
+
+    private static double hoeheVon(Waffe waffe) {
+        return switch (waffe) {
+            case GOETTERSCHWERT -> 160;
+            case SAMURAISCHWERT -> 120;
+            default -> 42;
+        };
     }
 
     public void bewege(Level level, double zeit) {
@@ -23,10 +34,12 @@ public class Kiste extends Figur {
 
     @Override
     public void zeichne(GraphicsContext g) {
-        if (waffe == Waffe.GOETTERSCHWERT) {
-            FigurenGrafik.zeichneFallendesSchwert(g, x + breite / 2, y + hoehe);
-        } else {
-            FigurenGrafik.zeichneKiste(g, x, y, waffe);
+        double mitte = x + breite / 2;
+        switch (waffe) {
+            case GOETTERSCHWERT -> FigurenGrafik.zeichneFallendesSchwert(g, mitte, y + hoehe);
+            case SAMURAISCHWERT -> FigurenGrafik.zeichneFallendesSamuraischwert(g, mitte, y + hoehe);
+            case REVOLVER -> FigurenGrafik.zeichneFallendenRevolver(g, mitte, y + hoehe);
+            default -> FigurenGrafik.zeichneKiste(g, x, y, waffe);
         }
     }
 }

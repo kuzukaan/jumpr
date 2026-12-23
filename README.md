@@ -59,6 +59,8 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 - **Power-ups bleiben:** Größe und Waffe nimmt man ins nächste Level und in die nächste Welt mit.
 - **Welten:** Das erste Level jeder Welt ist immer offen. Die anderen öffnen sich nach dem Level davor.
 - **Arena:** Bei der Hälfte vom Leben fallen zwei Kisten herunter. Wer noch keine Waffe hat, darf eine nehmen.
+- **Dämonenrevolver:** Er fällt vom Himmel, wenn der Kampf gegen den Riesenwurm (2-2) oder den Wüstenritter (2-4) beginnt. Mit E schießt er glühende Kugeln.
+- **Samurai-Schwert:** Es fällt vom Himmel, wenn der Kampf gegen Gundis Bruder (2-3) beginnt.
 - **Götterschwert:** Im Kampf gegen Satan fällt es nach 4 Sekunden vom Himmel. Es ist sehr groß und ersetzt jede andere Waffe.
 - **Gundi:** Nach dem Riesenwurm in 2-2 wird er gezähmt. Auf ihm läuft man schneller, Sprünge machen normalen Monstern doppelten Schaden. Nach 2-3 nimmt er Abschied.
 
@@ -76,9 +78,10 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 |---|---|
 | Draufspringen | 1 |
 | Schwerter | 2 |
-| Götterschwert | 5, bei den Zwischenbossen 3 und beim Wüstenritter 4 |
+| Dämonenrevolver und Samurai-Schwert | 4 |
+| Götterschwert | 5, bei den Zwischenbossen und beim Wüstenritter 4 |
 | Energiewelle (mit Stern) und Säure (mit Gundi) | 2, bei Bossen 1 |
-| Bazooka | besiegt Paimon und den Schlächter sofort, andere Bosse verlieren 3 oder 4 |
+| Bazooka | besiegt Paimon und den Schlächter sofort, andere Bosse verlieren 4 |
 
 ## Steuerung
 
@@ -172,7 +175,7 @@ Nach `1-4`, `2-4` und `3-4` geht es in `1-arena`, `2-arena` und `3-arena` weiter
 | `Q` `V` | Schwarzer Engel, Walküre |
 | `J` `Y` `6` | Schwarzer Ritter, Schwarzer Drache, Satan |
 | `1` `2` | Kiste mit Bazooka, Kiste mit Schwertern |
-| `3` | Götterschwert |
+| `3` `4` `5` | Götterschwert, Dämonenrevolver, Samurai-Schwert |
 | `B` | Bonusblock |
 | `W` | Ziegel |
 | `^` | Stacheln |

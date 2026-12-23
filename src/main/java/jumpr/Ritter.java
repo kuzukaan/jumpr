@@ -17,7 +17,7 @@ public class Ritter extends Boss {
 
     public Ritter(double x, double unten) {
         super(x, unten - 104, 66, 104, 9, 70);
-        maxSchaden = 3;
+        maxSchaden = 4;
     }
 
     @Override

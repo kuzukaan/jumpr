@@ -476,6 +476,16 @@ public class FigurenGrafik {
         g.strokeLine(7, -58, 5, -51);
     }
 
+    /** Beim Reiten wird die Waffe erst nach dem Wolf gezeichnet, sonst verdeckt er sie. */
+    public static void zeichneWaffeVorne(GraphicsContext g, double mitte, double unten, double groesse,
+            boolean nachRechts, Waffe waffe, boolean greiftAn) {
+        g.save();
+        g.translate(mitte, unten);
+        g.scale(nachRechts ? groesse : -groesse, groesse);
+        zeichneWaffe(g, waffe, greiftAn);
+        g.restore();
+    }
+
     private static void zeichneWaffe(GraphicsContext g, Waffe waffe, boolean greiftAn) {
         if (waffe == Waffe.BAZOOKA) {
             zeichneBazooka(g, -14, -31);
@@ -484,6 +494,10 @@ public class FigurenGrafik {
             zeichneSchwert(g, 7, -15, greiftAn ? 55 : -5);
         } else if (waffe == Waffe.GOETTERSCHWERT) {
             zeichneGoetterschwert(g, 11, -17, greiftAn ? 88 : 22);
+        } else if (waffe == Waffe.REVOLVER) {
+            zeichneRevolver(g, 10, -20, greiftAn);
+        } else if (waffe == Waffe.SAMURAISCHWERT) {
+            zeichneSamuraischwert(g, 11, -18, greiftAn ? 80 : 18);
         }
     }
 
@@ -520,6 +534,148 @@ public class FigurenGrafik {
         g.setFill(Color.web("#d9a520"));
         g.fillRoundRect(-5, -5, 11, 2.6, 2, 2);
         g.fillRoundRect(-1.3, -3, 3, 8, 2, 2);
+        g.restore();
+    }
+
+    /** Das Samurai-Schwert mit glühend roter Klinge. Der Nullpunkt ist der Griff, Winkel 0 zeigt nach oben. */
+    private static void zeichneSamuraischwert(GraphicsContext g, double x, double y, double winkel) {
+        g.save();
+        g.translate(x, y);
+        g.rotate(winkel);
+        // Zuerst der rote Schein, dann der dunkle Rücken und die rote Schneide
+        zeichneKlinge(g, 13, Color.web("#ff1f2f", 0.25));
+        zeichneKlinge(g, 5.4, Color.web("#1c1218"));
+        g.save();
+        g.translate(1.3, 0);
+        zeichneKlinge(g, 3.6, Color.web("#d4141f"));
+        g.restore();
+        // Helle Glut läuft in Wellen über die Schneide
+        for (int i = 0; i < 6; i++) {
+            double oben = -14 - i * 10;
+            double bogen = 2.2 + i * i * 0.36;
+            Grafik.zeichneFlaeche(g, Color.web(i % 2 == 0 ? "#ff8a7a" : "#ff4a4a"), bogen, oben,
+                    bogen + 2.4, oben - 4, bogen + 1.4, oben - 9, bogen - 0.4, oben - 5);
+        }
+        // Runde Parierscheibe und umwickelter dunkler Griff
+        g.setFill(Color.web("#6b5a48"));
+        g.fillRoundRect(-6, -7, 13, 3, 3, 3);
+        Grafik.zeichneLinie(g, Color.web("#23232e"), 4.4, 0, -3, -1.5, 14);
+        for (int i = 0; i < 4; i++) {
+            Grafik.zeichneLinie(g, Color.web("#7d7f94"), 1, -2, 1 + i * 3.6, 1.4, -1 + i * 3.6);
+        }
+        g.setFill(Color.web("#6b5a48"));
+        g.fillRoundRect(-4, 14, 5, 3, 2, 2);
+        g.restore();
+    }
+
+    /** Die gebogene Klinge läuft nach oben spitz zu. */
+    private static void zeichneKlinge(GraphicsContext g, double dicke, Color farbe) {
+        g.setFill(farbe);
+        g.beginPath();
+        g.moveTo(-dicke / 2, -6);
+        g.quadraticCurveTo(-dicke / 2, -44, 16, -78);
+        g.quadraticCurveTo(dicke / 2 + 4, -44, dicke / 2, -6);
+        g.closePath();
+        g.fill();
+    }
+
+    /** Das Samurai-Schwert fällt mit der Spitze nach unten vom Himmel. */
+    public static void zeichneFallendesSamuraischwert(GraphicsContext g, double mitte, double unten) {
+        g.setFill(Color.web("#ff1f2f", 0.2));
+        g.fillRect(mitte - 34, unten - 700, 68, 700);
+        g.setFill(Color.web("#ff8a7a", 0.3));
+        g.fillRect(mitte - 15, unten - 700, 30, 700);
+        g.save();
+        g.translate(mitte + 8, unten);
+        g.scale(1.5, 1.5);
+        zeichneSamuraischwert(g, 0, -76, 180);
+        g.restore();
+    }
+
+    /** Der Dämonenrevolver zeigt nach rechts, der Nullpunkt ist die Hand am Griff. */
+    private static void zeichneRevolver(GraphicsContext g, double x, double y, boolean schiesst) {
+        g.save();
+        g.translate(x, y);
+        // Beim Schuss schlägt er nach oben
+        g.rotate(schiesst ? -14 : 0);
+        // Heißer Schein um den Lauf
+        g.setFill(Color.web("#ff5a1f", 0.22));
+        g.fillOval(-6, -24, 60, 34);
+        g.setFill(Color.web("#ffb52e", 0.25));
+        g.fillOval(4, -17, 44, 20);
+        Color gold = Color.web("#d9a520");
+        Color rune = Color.web("#ff2a4a");
+        // Weißer Griff mit goldenem Ende
+        Grafik.zeichneFlaeche(g, Color.web("#f7ecd8"), 6, -11, 9, -3, 2, 1, -2, 9, -8, 7, -5, -3, 0, -10);
+        Grafik.zeichneFlaeche(g, gold, -1, 6, -3, 12, -11, 9, -8, 4);
+        g.setFill(gold);
+        g.fillOval(-1.5, -5, 4, 5);
+        // Abzug
+        g.setStroke(Color.web("#2b2226"));
+        g.setLineWidth(1.4);
+        g.strokeOval(6, -4, 8, 7);
+        Grafik.zeichneLinie(g, gold, 1.6, 10, -4, 9, 0);
+        // Breiter Lauf, vorne mit zwei Spitzen
+        Grafik.zeichneFlaeche(g, Color.web("#2b2226"), 13, -15, 18, -18, 50, -18, 46, -9, 50, 1, 18, 1, 13, -3);
+        Grafik.zeichneFlaeche(g, Color.web("#a39a94"), 14, -14, 18, -17, 48, -17, 45, -10, 18, -10);
+        Grafik.zeichneFlaeche(g, Color.web("#8a807c"), 14, -4, 18, -8, 45, -8, 48, 0, 18, 0);
+        // Glühende Rille in der Mitte
+        Grafik.zeichneLinie(g, Color.web("#ff8a1f"), 2.4, 18, -9, 45, -9);
+        Grafik.zeichneLinie(g, Color.web("#fff0a8"), 1, 18, -9, 45, -9);
+        // Rote Runen, oben kleine und unten große
+        for (int i = 0; i < 5; i++) {
+            double rx = 21 + i * 5;
+            Grafik.zeichneLinie(g, rune, 0.9, rx, -15.5, rx, -11.5);
+            Grafik.zeichneLinie(g, rune, 0.9, rx - 1.4, -14.5 + i % 2 * 2, rx + 1.6, -13);
+            g.setStroke(rune);
+            g.setLineWidth(1);
+            if (i % 2 == 0) {
+                g.strokeOval(rx - 2, -6, 4, 4);
+            } else {
+                g.strokeLine(rx - 1.8, -6, rx + 1.8, -2);
+                g.strokeLine(rx + 1.8, -6, rx - 1.8, -2);
+            }
+        }
+        Grafik.zeichneLinie(g, rune, 0.9, 19, -4, 44, -4);
+        // Goldener Rahmen mit leuchtendem Kristall
+        Grafik.zeichneFlaeche(g, gold, 1, -12, 5, -17, 17, -17, 19, -9, 16, -3, 6, -3);
+        Grafik.zeichneFlaeche(g, Color.web("#5a2a0c"), 5, -11, 8, -14.5, 14, -14.5, 16, -10, 13, -6, 7, -6);
+        Grafik.zeichneFlaeche(g, Color.web("#ff9d1f"), 6, -10, 9, -13.5, 14, -12.5, 15, -9.5, 11, -7);
+        Grafik.zeichneFlaeche(g, Color.web("#fff0a8"), 8, -11, 10, -13, 13, -12, 11, -10.5);
+        // Hitze steigt vom Lauf auf
+        for (int i = 0; i < 3; i++) {
+            Grafik.zeichneFlaeche(g, Color.web("#ff7a1f", 0.75), 24 + i * 8, -18, 26 + i * 8, -25 - i % 2 * 3, 28 + i * 8, -18);
+        }
+        if (schiesst) {
+            Grafik.zeichneFlaeche(g, Color.web("#ff7a1f"), 47, -9, 54, -20, 57, -13, 70, -9, 57, -5, 54, 2);
+            Grafik.zeichneFlaeche(g, Color.web("#fff0a8"), 48, -9, 54, -13, 62, -9, 54, -5);
+        }
+        g.restore();
+    }
+
+    /** Der Revolver schwebt leuchtend über dem Boden, bis man ihn nimmt. */
+    public static void zeichneFallendenRevolver(GraphicsContext g, double mitte, double unten) {
+        g.setFill(Color.web("#ff5a1f", 0.2));
+        g.fillRect(mitte - 34, unten - 600, 68, 600);
+        g.setFill(Color.web("#ffb52e", 0.3));
+        g.fillRect(mitte - 16, unten - 600, 32, 600);
+        g.fillOval(mitte - 52, unten - 62, 104, 66);
+        g.save();
+        g.translate(mitte - 28, unten - 16);
+        g.scale(1.3, 1.3);
+        zeichneRevolver(g, 0, 0, false);
+        g.restore();
+    }
+
+    /** Eine glühende Kugel, 24 x 20 Pixel, mit Feuerschweif. */
+    public static void zeichneKugel(GraphicsContext g, double x, double y, boolean nachRechts) {
+        Grafik.beginne(g, x, y, 24, nachRechts);
+        Grafik.zeichneFlaeche(g, Color.web("#ff5a1f", 0.6), 16, 2, -30, 10, 16, 18);
+        Grafik.zeichneFlaeche(g, Color.web("#ffb52e", 0.8), 16, 5, -14, 10, 16, 15);
+        g.setFill(Color.web("#ff2a4a"));
+        g.fillOval(6, 2, 18, 16);
+        g.setFill(Color.web("#fff0a8"));
+        g.fillOval(12, 5, 10, 9);
         g.restore();
     }
 

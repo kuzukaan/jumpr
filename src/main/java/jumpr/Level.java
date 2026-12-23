@@ -85,6 +85,8 @@ public class Level {
             case '1' -> kisten.add(new Kiste(x, Waffe.BAZOOKA));
             case '2' -> kisten.add(new Kiste(x, Waffe.SCHWERTER));
             case '3' -> kisten.add(new Kiste(x, Waffe.GOETTERSCHWERT));
+            case '4' -> kisten.add(new Kiste(x, Waffe.REVOLVER));
+            case '5' -> kisten.add(new Kiste(x, Waffe.SAMURAISCHWERT));
             case 'Z' -> zieltor = new Zieltor(x, unten - 120);
             case 'S' -> {
                 startX = x;

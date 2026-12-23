@@ -13,6 +13,8 @@ public class Spiel {
     public static final int ZEITLIMIT = 300;
     /** Nach so vielen Sekunden fällt das Götterschwert. */
     private static final double SCHWERT_NACH = 4;
+    /** So viele Pixel stößt das Samurai-Schwert einen Gegner zurück. */
+    private static final double RUECKSTOSS = 130;
     private static final int ZEIT_FUER_STERN = 150;
 
     private Level level;
@@ -162,18 +164,34 @@ public class Spiel {
         if (!spieler.greiftAn(steuerung)) {
             return;
         }
-        if (spieler.istSuper() || spieler.reitet() || !spieler.getWaffe().istSchwert()) {
-            geschosse.add(spieler.erstelleGeschoss(sucheZiel()));
-            String saeureOderRakete = spieler.reitet() ? "saeure" : "rakete";
-            ton.spiele(spieler.istSuper() ? "welle" : saeureOderRakete);
-        } else {
+        boolean mitSchwert = spieler.getWaffe().istSchwert() && !spieler.istSuper();
+        if (mitSchwert) {
             ton.spiele("schwert");
             for (Gegner gegner : level.getGegner()) {
                 if (gegner.istAktiv() && spieler.erreicht(gegner)) {
                     triff(gegner, spieler.getWaffe().schaden);
+                    if (spieler.getWaffe() == Waffe.SAMURAISCHWERT) {
+                        // Der Schlag ist so stark, dass der Gegner nach hinten rutscht
+                        gegner.bewegeX(gegner.x > spieler.x ? RUECKSTOSS : -RUECKSTOSS, level);
+                    }
                 }
             }
         }
+        // Auf Gundi geht beides gleichzeitig: Die Figur schlägt zu und er spuckt Säure
+        if (!mitSchwert || spieler.reitet()) {
+            geschosse.add(spieler.erstelleGeschoss(sucheZiel()));
+            ton.spiele(schussTon());
+        }
+    }
+
+    private String schussTon() {
+        if (spieler.istSuper()) {
+            return "welle";
+        }
+        if (spieler.reitet()) {
+            return "saeure";
+        }
+        return spieler.getWaffe() == Waffe.REVOLVER ? "schuss" : "rakete";
     }
 
     /** Das nächste Monster, zu dem die Figur schaut, oder null. */
@@ -218,10 +236,10 @@ public class Spiel {
 
     private void pruefeKisten(double zeit) {
         kampfzeit += zeit;
-        if (!sindKistenDa()) {
-            return;
-        }
         for (Kiste kiste : level.getKisten()) {
+            if (!istDa(kiste)) {
+                continue;
+            }
             kiste.bewege(level, zeit);
             if (kiste.beruehrt(spieler)) {
                 spieler.setWaffe(kiste.getWaffe());
@@ -230,24 +248,34 @@ public class Spiel {
         }
     }
 
-    /**
-     * Hat der Boss nur noch das halbe Leben, fallen die Kisten herunter, man darf nur eine nehmen.
-     * Das Götterschwert kommt schon am Anfang vom Kampf und ersetzt jede andere Waffe.
-     */
-    public boolean sindKistenDa() {
+    /** Wann kann man diese Waffe nehmen? */
+    private boolean istDa(Kiste kiste) {
         Boss boss = getBoss();
-        if (boss == null || level.getKisten().isEmpty()) {
+        Waffe waffe = spieler.getWaffe();
+        if (boss == null) {
             return false;
         }
-        if (gibtEsGoetterschwert()) {
-            return kampfzeit > SCHWERT_NACH && spieler.getWaffe() != Waffe.GOETTERSCHWERT;
-        }
-        return boss.istWuetend() && spieler.getWaffe() == Waffe.KEINE;
+        return switch (kiste.getWaffe()) {
+            // Das Götterschwert kommt am Anfang vom Kampf und ersetzt jede andere Waffe
+            case GOETTERSCHWERT -> kampfzeit > SCHWERT_NACH && waffe != Waffe.GOETTERSCHWERT;
+            // Revolver und Samurai-Schwert fallen, sobald der Kampf beginnt
+            case REVOLVER -> boss.sieht(spieler) && waffe != Waffe.REVOLVER
+                    && waffe != Waffe.BAZOOKA && waffe != Waffe.GOETTERSCHWERT;
+            case SAMURAISCHWERT -> boss.sieht(spieler) && waffe != Waffe.SAMURAISCHWERT
+                    && waffe != Waffe.GOETTERSCHWERT;
+            // Die Kisten fallen bei der Hälfte vom Leben, man darf nur eine nehmen
+            default -> boss.istWuetend() && waffe == Waffe.KEINE;
+        };
     }
 
-    /** Nur in der Arena von Satan fällt das Götterschwert vom Himmel. */
-    public boolean gibtEsGoetterschwert() {
-        return !level.getKisten().isEmpty() && level.getKisten().get(0).getWaffe() == Waffe.GOETTERSCHWERT;
+    /** Die Waffe, die man gerade nehmen kann, oder KEINE. */
+    public Waffe getAngebot() {
+        for (Kiste kiste : level.getKisten()) {
+            if (istDa(kiste)) {
+                return kiste.getWaffe();
+            }
+        }
+        return Waffe.KEINE;
     }
 
     private void pruefeGeschosse(double zeit) {
@@ -330,9 +358,7 @@ public class Spiel {
         level.getPlattformen().forEach(p -> p.zeichne(g));
         extras.forEach(e -> e.zeichne(g));
         level.getGegner().forEach(e -> e.zeichne(g));
-        if (sindKistenDa()) {
-            level.getKisten().forEach(k -> k.zeichne(g));
-        }
+        level.getKisten().stream().filter(this::istDa).forEach(k -> k.zeichne(g));
         spieler.zeichne(g);
         geschosse.forEach(s -> s.zeichne(g));
     }

@@ -9,7 +9,7 @@ public class Drache extends Boss {
 
     public Drache(double x) {
         super(x, 240, 120, 92, 9, 95);
-        maxSchaden = 3;
+        maxSchaden = 4;
     }
 
     @Override

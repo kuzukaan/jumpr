@@ -9,10 +9,12 @@ public class Geschoss extends Objekt {
 
         FEUERBALL(230, 26, 1, true),
         SCHLEIM(190, 20, 1, true),
-        SAND(210, 24, 1, true),
+        SAND(170, 24, 1, true),
         SCHATTEN(190, 22, 1, true),
-        LANZE(330, 54, 1, true),
+        LANZE(270, 54, 1, true),
         RAKETE(600, 26, Waffe.BAZOOKA.schaden, false),
+        /** Die glühende Kugel aus dem Dämonenrevolver. */
+        KUGEL(650, 24, Waffe.REVOLVER.schaden, false),
         /** Die Säure von Gundi. */
         SAEURE(480, 26, 2, false),
         /** Die blaue Welle aus den Händen, nur mit Superkraft. */
@@ -73,9 +75,9 @@ public class Geschoss extends Objekt {
     public int getSchaden(Gegner gegner) {
         if (gegner instanceof Satan && art == Art.RAKETE) {
             // Gegen Satan ist die Bazooka schwächer als das Götterschwert
-            return 3;
+            return 4;
         }
-        boolean schwach = gegner instanceof Boss && art != Art.RAKETE;
+        boolean schwach = gegner instanceof Boss && art != Art.RAKETE && art != Art.KUGEL;
         return schwach ? 1 : art.schaden;
     }
 
@@ -90,6 +92,7 @@ public class Geschoss extends Objekt {
             case SCHATTEN -> FinsterGrafik.zeichneSchatten(g, x, y);
             case LANZE -> WuestenGrafik.zeichneLanze(g, x + breite / 2, y + hoehe / 2, winkel);
             case SAEURE -> WuestenGrafik.zeichneSaeure(g, x, y, nachRechts);
+            case KUGEL -> FigurenGrafik.zeichneKugel(g, x, y, nachRechts);
             case RAKETE -> FigurenGrafik.zeichneRakete(g, x, y, nachRechts);
             case ENERGIEWELLE -> FigurenGrafik.zeichneEnergiewelle(g, x + breite / 2, y + hoehe / 2, winkel);
         }

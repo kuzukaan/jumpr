@@ -9,7 +9,7 @@ public class Weltenboss extends Boss {
     private int schuss = 0;
 
     public Weltenboss(double x, double unten) {
-        super(x, unten - 112, 140, 112, 18, 50);
+        super(x, unten - 112, 140, 112, 18, 40);
         maxSchaden = 4;
         sprungkraft = 0;
     }
@@ -31,7 +31,7 @@ public class Weltenboss extends Boss {
         if (zeitBisFeuer > 0) {
             return null;
         }
-        zeitBisFeuer = istWuetend() ? 1.2 : 1.8;
+        zeitBisFeuer = istWuetend() ? 1.8 : 2.4;
         schuss++;
         if (schuss % 3 == 0) {
             return new Geschoss(x + breite / 2, y - 20, spieler, Geschoss.Art.LANZE);
