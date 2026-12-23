@@ -1,7 +1,6 @@
 package jumpr;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import javafx.scene.canvas.GraphicsContext;
 
@@ -11,21 +10,16 @@ public class Spiel {
     public enum Status { LAEUFT, BOSS_BESIEGT, ZUR_ARENA, GEWONNEN, VERLOREN }
 
     public static final int ZEITLIMIT = 300;
-    /** Nach so vielen Sekunden fällt das Götterschwert. */
-    private static final double SCHWERT_NACH = 4;
-    /** So viele Pixel stößt das Samurai-Schwert einen Gegner zurück. */
-    private static final double RUECKSTOSS = 130;
     private static final int ZEIT_FUER_STERN = 150;
 
     private Level level;
     private final Spieler spieler;
     private final Ton ton;
     private final List<Extra> extras = new ArrayList<>();
-    private final List<Geschoss> geschosse = new ArrayList<>();
+    private final Kampf kampf;
+    private final Waffenlager waffenlager;
     private final int alleMuenzen;
     private Status status = Status.LAEUFT;
-    /** Sekunden seit dem Anfang vom Level oder von der Arena. */
-    private double kampfzeit = 0;
     private double restzeit = ZEITLIMIT;
     private int muenzen = 0;
     private int besiegte = 0;
@@ -36,6 +30,8 @@ public class Spiel {
         this.level = level;
         this.spieler = level.erstelleSpieler(figur);
         this.ton = ton;
+        this.kampf = new Kampf(spieler, ton);
+        this.waffenlager = new Waffenlager(spieler, ton);
         this.alleMuenzen = level.getMuenzen().size();
         spieler.setReitet(level.istMitGundi());
         beginneLevel();
@@ -43,7 +39,7 @@ public class Spiel {
 
     private void beginneLevel() {
         mitBoss = getBoss() != null;
-        kampfzeit = 0;
+        waffenlager.beginneKampf();
         status = Status.LAEUFT;
         if (level.getZieltor() != null) {
             // Das Tor ist zu, solange ein Boss lebt
@@ -56,7 +52,7 @@ public class Spiel {
         level = new Level(level.getArena());
         level.setzeAnStart(spieler);
         extras.clear();
-        geschosse.clear();
+        kampf.loescheGeschosse();
         beginneLevel();
     }
 
@@ -88,10 +84,13 @@ public class Spiel {
         pruefeBloecke();
         pruefeExtras(zeit);
         pruefeHindernisse();
-        pruefeAngriff(steuerung);
-        pruefeGegner(zeit);
-        pruefeKisten(zeit);
-        pruefeGeschosse(zeit);
+        kampf.pruefeAngriff(steuerung, level);
+        kampf.pruefeGegner(level, zeit);
+        waffenlager.pruefeKisten(level, zeit);
+        kampf.pruefeGeschosse(level, zeit);
+        if (kampf.istVerloren()) {
+            status = Status.VERLOREN;
+        }
         // Alle besiegten Gegner verschwinden
         int vorher = level.getGegner().size();
         level.getGegner().removeIf(Gegner::istBesiegt);
@@ -149,7 +148,7 @@ public class Spiel {
     private void pruefeHindernisse() {
         for (Stacheln s : level.getStacheln()) {
             if (s.beruehrt(spieler)) {
-                verletzeSpieler();
+                kampf.verletzeSpieler();
             }
         }
         for (Trampolin t : level.getTrampoline()) {
@@ -160,172 +159,14 @@ public class Spiel {
         }
     }
 
-    private void pruefeAngriff(Steuerung steuerung) {
-        if (!spieler.greiftAn(steuerung)) {
-            return;
-        }
-        boolean mitSchwert = spieler.getWaffe().istSchwert() && !spieler.istSuper();
-        if (mitSchwert) {
-            ton.spiele("schwert");
-            for (Gegner gegner : level.getGegner()) {
-                if (gegner.istAktiv() && spieler.erreicht(gegner)) {
-                    triff(gegner, spieler.getWaffe().schaden);
-                    if (spieler.getWaffe() == Waffe.SAMURAISCHWERT) {
-                        // Der Schlag ist so stark, dass der Gegner nach hinten rutscht
-                        gegner.bewegeX(gegner.x > spieler.x ? RUECKSTOSS : -RUECKSTOSS, level);
-                    }
-                }
-            }
-        }
-        // Auf Gundi geht beides gleichzeitig: Die Figur schlägt zu und er spuckt Säure
-        if (!mitSchwert || spieler.reitet()) {
-            geschosse.add(spieler.erstelleGeschoss(sucheZiel()));
-            ton.spiele(schussTon());
-        }
-    }
-
-    private String schussTon() {
-        if (spieler.istSuper()) {
-            return "welle";
-        }
-        if (spieler.reitet()) {
-            return "saeure";
-        }
-        return spieler.getWaffe() == Waffe.REVOLVER ? "schuss" : "rakete";
-    }
-
-    /** Das nächste Monster, zu dem die Figur schaut, oder null. */
-    private Gegner sucheZiel() {
-        Gegner ziel = null;
-        double kleinster = 550;
-        for (Gegner gegner : level.getGegner()) {
-            double abstand = Math.hypot(gegner.x - spieler.x, gegner.y - spieler.y);
-            if (abstand < kleinster && spieler.schautZu(gegner)) {
-                ziel = gegner;
-                kleinster = abstand;
-            }
-        }
-        return ziel;
-    }
-
-    private void pruefeGegner(double zeit) {
-        for (Gegner gegner : level.getGegner()) {
-            gegner.bewege(level, spieler, zeit);
-            Geschoss neu = gegner.schiesse(spieler);
-            if (neu != null) {
-                geschosse.add(neu);
-                ton.spiele(gegner instanceof Boss ? "feuer" : "wurf");
-            }
-            if (gegner.trifftMitWaffe(spieler)) {
-                verletzeSpieler();
-            }
-            if (!gegner.istAktiv() || !gegner.beruehrt(spieler)) {
-                continue;
-            }
-            if (spieler.istSuper()) {
-                triff(gegner, gegner instanceof Boss ? 1 : 2);
-            } else if (spieler.springtAuf(gegner)) {
-                // Gundi ist so schwer, dass jedes normale Monster sofort besiegt ist
-                triff(gegner, spieler.reitet() && !(gegner instanceof Boss) ? 2 : 1);
-                spieler.pralleAb();
-            } else {
-                verletzeSpieler();
-            }
-        }
-    }
-
-    private void pruefeKisten(double zeit) {
-        kampfzeit += zeit;
-        for (Kiste kiste : level.getKisten()) {
-            if (!istDa(kiste)) {
-                continue;
-            }
-            kiste.bewege(level, zeit);
-            if (kiste.beruehrt(spieler)) {
-                spieler.setWaffe(kiste.getWaffe());
-                ton.spiele("extra");
-            }
-        }
-    }
-
-    /** Wann kann man diese Waffe nehmen? */
-    private boolean istDa(Kiste kiste) {
-        Boss boss = getBoss();
-        Waffe waffe = spieler.getWaffe();
-        if (boss == null) {
-            return false;
-        }
-        return switch (kiste.getWaffe()) {
-            // Das Götterschwert kommt am Anfang vom Kampf und ersetzt jede andere Waffe
-            case GOETTERSCHWERT -> kampfzeit > SCHWERT_NACH && waffe != Waffe.GOETTERSCHWERT;
-            // Revolver und Samurai-Schwert fallen, sobald der Kampf beginnt
-            case REVOLVER -> boss.sieht(spieler) && waffe != Waffe.REVOLVER
-                    && waffe != Waffe.BAZOOKA && waffe != Waffe.GOETTERSCHWERT;
-            case SAMURAISCHWERT -> boss.sieht(spieler) && waffe != Waffe.SAMURAISCHWERT
-                    && waffe != Waffe.GOETTERSCHWERT;
-            // Die Kisten fallen bei der Hälfte vom Leben, man darf nur eine nehmen
-            default -> boss.istWuetend() && waffe == Waffe.KEINE;
-        };
+    /** Der Boss, oder null wenn es keinen gibt oder er besiegt ist. */
+    public Boss getBoss() {
+        return level.getBoss();
     }
 
     /** Die Waffe, die man gerade nehmen kann, oder KEINE. */
     public Waffe getAngebot() {
-        for (Kiste kiste : level.getKisten()) {
-            if (istDa(kiste)) {
-                return kiste.getWaffe();
-            }
-        }
-        return Waffe.KEINE;
-    }
-
-    private void pruefeGeschosse(double zeit) {
-        // Mit dem Iterator darf man während der Schleife löschen
-        Iterator<Geschoss> liste = geschosse.iterator();
-        while (liste.hasNext()) {
-            Geschoss geschoss = liste.next();
-            geschoss.bewege(zeit);
-            if (geschoss.istWeg(level) || trifftEtwas(geschoss)) {
-                liste.remove();
-            }
-        }
-    }
-
-    private boolean trifftEtwas(Geschoss geschoss) {
-        if (geschoss.istVomGegner()) {
-            if (geschoss.beruehrt(spieler)) {
-                verletzeSpieler();
-                return true;
-            }
-            return false;
-        }
-        for (Gegner gegner : level.getGegner()) {
-            if (gegner.istAktiv() && geschoss.beruehrt(gegner)) {
-                triff(gegner, geschoss.getSchaden(gegner));
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private void triff(Gegner gegner, int schaden) {
-        gegner.wirdGetroffen(schaden);
-        ton.spiele("treffer");
-    }
-
-    private void verletzeSpieler() {
-        if (spieler.wirdGetroffen()) {
-            status = Status.VERLOREN;
-        }
-    }
-
-    /** Der Boss, oder null wenn es keinen gibt oder er besiegt ist. */
-    public Boss getBoss() {
-        for (Gegner gegner : level.getGegner()) {
-            if (gegner instanceof Boss boss) {
-                return boss;
-            }
-        }
-        return null;
+        return waffenlager.getAngebot(level);
     }
 
     private void pruefeZiel() {
@@ -335,7 +176,7 @@ public class Spiel {
         if (mitBoss) {
             // Der Boss ist gerade gefallen: Das Tor geht auf und die Szene beginnt
             mitBoss = false;
-            geschosse.clear();
+            kampf.loescheGeschosse();
             if (level.getZieltor() != null) {
                 level.getZieltor().setOffen(true);
             }
@@ -358,9 +199,9 @@ public class Spiel {
         level.getPlattformen().forEach(p -> p.zeichne(g));
         extras.forEach(e -> e.zeichne(g));
         level.getGegner().forEach(e -> e.zeichne(g));
-        level.getKisten().stream().filter(this::istDa).forEach(k -> k.zeichne(g));
+        waffenlager.zeichne(g, level);
         spieler.zeichne(g);
-        geschosse.forEach(s -> s.zeichne(g));
+        kampf.zeichneGeschosse(g);
     }
 
     /** Punkte im Level, noch ohne Zeitbonus. */

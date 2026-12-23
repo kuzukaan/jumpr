@@ -225,7 +225,11 @@ public class LevelScreen {
     private void zeichne() {
         GraphicsContext g = canvas.getGraphicsContext2D();
         double kameraX = kameraX();
-        Hintergrund.zeichne(g, spiel.getLevel().getLandschaft(), kameraX, laufzeit);
+        Landschaft land = spiel.getLevel().getLandschaft();
+        Hintergrund.zeichne(g, land, kameraX, laufzeit);
+        if (land != Landschaft.ARENA) {
+            Hintergrund.zeichneAbgrund(g, land);
+        }
         g.save();
         g.translate(-kameraX, 0);
         spiel.zeichne(g, kameraX);

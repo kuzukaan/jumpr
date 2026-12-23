@@ -161,8 +161,12 @@ public class Weltkarte {
         g.setFill(Color.web("#2b2440"));
         g.setFont(Font.font("SansSerif", FontWeight.BOLD, 20));
         g.fillText(Level.NAMEN[nr], x, y + 7);
-        g.setFont(Font.font("SansSerif", FontWeight.BOLD, 16));
+        // Das helle Schild macht den Text vor jedem Hintergrund lesbar
+        g.setFill(Color.web("#ffffff", 0.9));
+        g.fillRoundRect(x - 45, y + 44, 90, 23, 23, 23);
+        g.setFill(Color.web("#2b2440"));
+        g.setFont(Font.font("SansSerif", FontWeight.BOLD, 15));
         g.fillText(stand.istOffen(nr) ? Bausteine.sterne(stand.sterne[nr]) : Texte.hole("karte.gesperrt"),
-                x, y + 60);
+                x, y + 61);
     }
 }

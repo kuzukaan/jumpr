@@ -19,7 +19,7 @@ public class Hintergrund {
     }
 
     /** Unter dem Boden ist es dunkel, so sieht man die Abgründe gut. */
-    private static void zeichneAbgrund(GraphicsContext g, Landschaft land) {
+    public static void zeichneAbgrund(GraphicsContext g, Landschaft land) {
         Color dunkel = land.erdeDunkel.interpolate(Color.BLACK, 0.7);
         for (int i = 0; i < 9; i++) {
             g.setFill(dunkel.deriveColor(0, 1, 1, 0.5 + i * 0.05));
@@ -45,12 +45,10 @@ public class Hintergrund {
         g.fillRect(0, 0, Main.BREITE, Main.HOEHE);
         if (land.welt == 2) {
             HintergrundWueste.zeichne(g, land, kameraX, zeit);
-            zeichneAbgrund(g, land);
             return;
         }
         if (land.welt == 3) {
             HintergrundBaum.zeichne(g, land, kameraX, zeit);
-            zeichneAbgrund(g, land);
             return;
         }
         if (land == Landschaft.ARENA) {
@@ -58,8 +56,15 @@ public class Hintergrund {
             return;
         }
 
+        // Die Sonne mit zwei Ringen aus Licht
+        g.setFill(land.sonne.deriveColor(0, 1, 1, 0.18));
+        g.fillOval(715, 15, 170, 170);
+        g.fillOval(738, 38, 124, 124);
         g.setFill(land.sonne);
         g.fillOval(760, 60, 80, 80);
+        if (land == Landschaft.WIESE) {
+            HintergrundWiese.zeichneFerne(g, kameraX, zeit);
+        }
         g.setFill(land.wolken);
         for (int i = 0; i < 14; i++) {
             zeichneWolke(g, 80 + i * 330 - kameraX * 0.15, 60 + i % 3 * 45);
@@ -67,12 +72,17 @@ public class Hintergrund {
         for (int i = 0; i < 14; i++) {
             zeichneBerg(g, land, -120 + i * 340 - kameraX * 0.3, 210, land.hinten);
         }
+        for (int i = 0; land == Landschaft.WIESE && i < 5; i++) {
+            HintergrundWiese.zeichneWindmuehle(g, 890 + i * 1020 - kameraX * 0.3, 268, zeit);
+        }
         for (int i = 0; i < 18; i++) {
             double x = -260 + i * 380 - kameraX * 0.5;
             zeichneBerg(g, land, x, 140, land.vorne);
             zeichnePflanze(g, land, x + 330);
         }
-        if (land == Landschaft.SCHNEE) {
+        if (land == Landschaft.WIESE) {
+            HintergrundWiese.zeichneVorne(g, kameraX, BODEN + 5);
+        } else if (land == Landschaft.SCHNEE) {
             zeichneFlocken(g, Color.WHITE, 1, zeit);
         } else if (land == Landschaft.HOELLE) {
             zeichneFlocken(g, Color.web("#ff8a3d"), -1, zeit);

@@ -40,6 +40,11 @@ Voraussetzung ist ein JDK 21 oder neuer. Maven muss man nicht installieren.
 - Windows: `.\mvnw.cmd javafx:run`
 - Mac und Linux: `./mvnw javafx:run`
 
+**Tests**
+
+- Windows: `.\mvnw.cmd test`
+- Mac und Linux: `./mvnw test`
+
 **JAR-Datei bauen**
 
 - Windows: `.\mvnw.cmd package -Pjar`
@@ -110,6 +115,7 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 | `Texte` | Texte auf Deutsch und Englisch |
 | `Grafik` | Zeichnet Blöcke, Gegenstände und Anzeigen aus einfachen Formen |
 | `Hintergrund`, `HintergrundWueste`, `HintergrundBaum` | Zeichnen die Landschaften von Welt 1, 2 und 3 |
+| `HintergrundWiese` | Einzelheiten der Wiese: Berge, Windmühlen, Büsche und Blumen |
 | `Landschaft` | Die Farben für jedes Level |
 | `FallenGrafik` | Blöcke und Fallen von Welt 2 und 3 |
 | `HeldenGrafik`, `Pose` | Die fünf Spielfiguren und ihre Haltung |
@@ -123,7 +129,9 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 
 | Klasse | Aufgabe |
 |---|---|
-| `Spiel` | Die Regeln: Münzen, Gegner, Ziel, Zeit, Punkte |
+| `Spiel` | Die Regeln: Münzen, Blöcke, Ziel, Zeit, Punkte |
+| `Kampf` | Angriffe, Gegner und Geschosse |
+| `Waffenlager` | Wann im Bosskampf welche Waffe herunterfällt |
 | `Level` | Lädt das Level aus der Textdatei |
 | `Objekt` | Oberklasse: Position, Größe, Berührung |
 | `Figur` | Objekt mit Schwerkraft und Kollision |
@@ -152,6 +160,16 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 | `HighscoreScreen` | S8 |
 | `OptionenScreen` | S9 |
 | `Menue`, `Bausteine` | Teile, die mehrere Screens verwenden |
+
+**Tests** (in `src/test/java/jumpr`)
+
+| Klasse | Prüft |
+|---|---|
+| `ObjektTest` | Kollision von zwei Rechtecken |
+| `SpielerTest` | Laufen, Springen und Treffer |
+| `SpielTest` | Punkte, Sterne, Zeit und Kampf |
+| `LevelTest` | Alle Leveldateien, Blöcke und Arenen |
+| `SpielstandTest` | Offene Level und Highscore |
 
 ## Level bauen
 

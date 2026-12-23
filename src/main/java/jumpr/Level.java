@@ -169,6 +169,16 @@ public class Level {
         return gegner;
     }
 
+    /** Der Boss, oder null wenn es keinen gibt oder er besiegt ist. */
+    public Boss getBoss() {
+        for (Gegner g : gegner) {
+            if (g instanceof Boss boss) {
+                return boss;
+            }
+        }
+        return null;
+    }
+
     public List<Plattform> getPlattformen() {
         return plattformen;
     }
