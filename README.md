@@ -199,4 +199,4 @@ Sie liegen in `.jumpr/jumpr.properties` im Benutzerordner. Löscht man die Datei
 ## Einsatz von KI
 
 Konzept und Anforderungen stammen vom Team TrojanHorses.
-Im Projekt wurden paar Ideen und Inspirationen von der KI Claude (Anthropic) übernommen.
+Im Projekt wurden paar Ideen und Inspirationen von KI übernommen.
