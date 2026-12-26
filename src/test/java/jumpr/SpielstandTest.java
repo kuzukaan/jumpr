@@ -12,9 +12,9 @@ class SpielstandTest {
     private final Spielstand stand = new Spielstand("Test", 0);
 
     @Test
-    void amAnfangIstNurDasErsteLevelJederWeltOffen() {
+    void amAnfangIstNurLevelEinsOffen() {
         for (int nr = 0; nr < Level.NAMEN.length; nr++) {
-            assertEquals(nr % Level.LEVEL_PRO_WELT == 0, stand.istOffen(nr), Level.NAMEN[nr]);
+            assertEquals(nr == 0, stand.istOffen(nr), Level.NAMEN[nr]);
         }
     }
 
@@ -24,6 +24,15 @@ class SpielstandTest {
         assertTrue(stand.istGeschafft(0));
         assertTrue(stand.istOffen(1));
         assertEquals(1, stand.letztesLevel());
+    }
+
+    @Test
+    void naechsteWeltOeffnetSichNachDerWeltDavor() {
+        stand.sterne[2] = 1;
+        assertFalse(stand.istOffen(4));
+        stand.sterne[3] = 1;
+        assertTrue(stand.istOffen(4));
+        assertFalse(stand.istOffen(8));
     }
 
     @Test

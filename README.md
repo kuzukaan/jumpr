@@ -62,7 +62,7 @@ Drei Sterne gibt es für: Ziel erreicht, mindestens 150 Sekunden übrig, alle M�
 - **Groß:** hält einen Treffer aus und zerstört Ziegel mit dem Kopf.
 - **Stern:** 15 Sekunden unverwundbar. Mit E schießt man blaue Energiewellen auf das nächste Monster, Gegner nehmen auch bei Berührung Schaden.
 - **Power-ups bleiben:** Größe und Waffe nimmt man ins nächste Level und in die nächste Welt mit.
-- **Welten:** Das erste Level jeder Welt ist immer offen. Die anderen öffnen sich nach dem Level davor.
+- **Welten:** Am Anfang ist nur Level 1-1 offen. Jedes weitere Level öffnet sich, wenn man das Level davor geschafft hat, auch die nächste Welt.
 - **Arena:** Bei der Hälfte vom Leben fallen zwei Kisten herunter. Wer noch keine Waffe hat, darf eine nehmen.
 - **Dämonenrevolver:** Er fällt vom Himmel, wenn der Kampf gegen den Riesenwurm (2-2) oder den Wüstenritter (2-4) beginnt. Mit E schießt er glühende Kugeln.
 - **Samurai-Schwert:** Es fällt vom Himmel, wenn der Kampf gegen Gundis Bruder (2-3) beginnt.

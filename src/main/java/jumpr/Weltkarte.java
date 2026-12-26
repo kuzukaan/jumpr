@@ -44,11 +44,12 @@ public class Weltkarte {
         String werte = Texte.hole("leben") + " × " + stand.leben + "     "
                 + Texte.hole("muenzen") + " × " + stand.alleMuenzen();
         HBox oben = new HBox(10, titel, abstand());
-        // Für jede Welt ein Knopf, damit man sie direkt auswählen kann
+        // Für jede Welt ein Knopf, gesperrte Welten kann man nicht anklicken
         for (int welt = 0; welt < LANDSCHAFTEN.length; welt++) {
             int nr = welt;
             Button knopf = Bausteine.knopf("karte.welt" + (welt + 1), () -> zeigeWelt(nr));
             knopf.setFocusTraversable(false);
+            knopf.setDisable(!istWeltOffen(nr));
             oben.getChildren().add(knopf);
         }
         oben.getChildren().add(Bausteine.text(werte, Stil.MARKE));
@@ -88,7 +89,7 @@ public class Weltkarte {
                 nr++;
             }
             auswahl = nr < Level.NAMEN.length ? nr : auswahl;
-        } else if (taste == KeyCode.UP && welt() < LANDSCHAFTEN.length - 1) {
+        } else if (taste == KeyCode.UP && welt() < LANDSCHAFTEN.length - 1 && istWeltOffen(welt() + 1)) {
             zeigeWelt(welt() + 1);
         } else if (taste == KeyCode.DOWN && welt() > 0) {
             zeigeWelt(welt() - 1);
@@ -105,6 +106,11 @@ public class Weltkarte {
     /** Die Welt vom ausgewählten Level, gezählt ab 0. */
     private int welt() {
         return auswahl / Level.LEVEL_PRO_WELT;
+    }
+
+    /** Eine Welt öffnet sich, wenn man die Welt davor geschafft hat. */
+    private boolean istWeltOffen(int welt) {
+        return stand.istOffen(welt * Level.LEVEL_PRO_WELT);
     }
 
     private void zeigeWelt(int welt) {

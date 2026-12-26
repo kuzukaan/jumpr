@@ -43,9 +43,9 @@ public class Spielstand {
         return sterne[nr] > 0;
     }
 
-    /** Das erste Level jeder Welt ist immer offen, die anderen nach dem Level davor. */
+    /** Nur das allererste Level ist gleich offen, jedes andere erst nach dem Level davor. */
     public boolean istOffen(int nr) {
-        return nr % Level.LEVEL_PRO_WELT == 0 || istGeschafft(nr - 1);
+        return nr == 0 || istGeschafft(nr - 1) || istGeschafft(nr);
     }
 
     /** Das nächste Level nach dem letzten, das schon geschafft ist. */
